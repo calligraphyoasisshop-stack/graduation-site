@@ -1,0 +1,228 @@
+---
+import { site } from '../config/site.js';
+import { isConfiguredSocial, socialName } from '../utils/social.js';
+import { generalWhatsAppLink, externalLinkAttrs } from '../utils/whatsapp.js';
+
+const whatsappLink = generalWhatsAppLink();
+const instagram = isConfiguredSocial(site.instagram)
+  ? { url: site.instagram!.url!, name: socialName(site.instagram) }
+  : null;
+const facebook = isConfiguredSocial(site.facebook)
+  ? { url: site.facebook!.url!, name: socialName(site.facebook) }
+  : null;
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <!-- Brand -->
+    <div class="footer-brand">
+      <span class="footer-logo" aria-hidden="true">GC</span>
+      <span class="footer-name">{site.name}</span>
+      <span class="footer-tag muted">{site.tagline}</span>
+    </div>
+
+    <!-- Contact -->
+    <div class="footer-col">
+      <h3 class="footer-heading">Contact</h3>
+      <ul class="footer-list">
+        {whatsappLink && (
+          <li>
+            <a
+              href={whatsappLink}
+              target="_blank"
+              {...externalLinkAttrs()}
+              class="footer-link"
+            >
+              WhatsApp
+            </a>
+          </li>
+        )}
+        {site.email && (
+          <li>
+            <a href={`mailto:${site.email}`} class="footer-link">{site.email}</a>
+          </li>
+        )}
+        {site.location && (
+          <li>
+            <span class="footer-text">{site.location}</span>
+          </li>
+        )}
+        {!whatsappLink && !site.email && !site.location && (
+          <li>
+            <span class="footer-text muted">Contact details coming soon.</span>
+          </li>
+        )}
+      </ul>
+    </div>
+
+    <!-- Social -->
+    <div class="footer-col">
+      <h3 class="footer-heading">Follow</h3>
+      <ul class="footer-list">
+        {instagram && (
+          <li>
+            <a
+              href={instagram.url}
+              target="_blank"
+              {...externalLinkAttrs()}
+              class="footer-link"
+            >
+              {instagram.name}
+            </a>
+          </li>
+        )}
+        {facebook && (
+          <li>
+            <a
+              href={facebook.url}
+              target="_blank"
+              {...externalLinkAttrs()}
+              class="footer-link"
+            >
+              {facebook.name}
+            </a>
+          </li>
+        )}
+        {!instagram && !facebook && (
+          <li>
+            <span class="footer-text muted">Social profiles coming soon.</span>
+          </li>
+        )}
+      </ul>
+    </div>
+
+    <!-- Categories -->
+    <div class="footer-col">
+      <h3 class="footer-heading">Browse</h3>
+      <ul class="footer-list">
+        <li><a href="/" class="footer-link">Home</a></li>
+        <li><a href="/shop/stoles" class="footer-link">Stoles</a></li>
+        <li><a href="/shop/caps" class="footer-link">Caps</a></li>
+        <li><a href="/shop/robes" class="footer-link">Robes</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="container footer-bottom">
+    <p class="footer-sample muted">{site.sampleContentNote}</p>
+    <p class="footer-copy muted">© {year} {site.name}. All rights reserved.</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    background: var(--navy);
+    color: var(--ivory);
+    margin-top: auto;
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-6);
+    padding-top: clamp(2.5rem, 6vw, 4rem);
+    padding-bottom: var(--space-5);
+  }
+
+  @media (min-width: 640px) {
+    .footer-grid {
+      grid-template-columns: 1.2fr 1fr 1fr 1fr;
+    }
+  }
+
+  .footer-brand {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .footer-logo {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--gold);
+    font-family: var(--font-serif);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    border: 2px solid var(--gold);
+  }
+
+  .footer-name {
+    font-family: var(--font-serif);
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: var(--ivory);
+  }
+
+  .footer-tag {
+    font-size: 0.82rem;
+  }
+
+  .footer-heading {
+    font-size: 0.85rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: var(--space-3);
+    font-family: var(--font-sans);
+    font-weight: 700;
+  }
+
+  .footer-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .footer-link {
+    color: var(--ivory-soft);
+    font-size: 0.92rem;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-color: transparent;
+    transition: text-decoration-color 0.15s ease;
+  }
+
+  .footer-link:hover,
+  .footer-link:focus-visible {
+    text-decoration-color: currentColor;
+    color: var(--gold-soft);
+  }
+
+  .footer-text {
+    color: var(--ivory-soft);
+    font-size: 0.92rem;
+  }
+
+  .footer-bottom {
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    padding-top: var(--space-4);
+    padding-bottom: var(--space-5);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  @media (min-width: 640px) {
+    .footer-bottom {
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: center;
+    }
+  }
+
+  .footer-sample {
+    font-size: 0.78rem;
+  }
+
+  .footer-copy {
+    font-size: 0.78rem;
+  }
+</style>

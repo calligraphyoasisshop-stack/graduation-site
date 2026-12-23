@@ -1,0 +1,213 @@
+import { describe, expect, it } from 'vitest';
+import {
+  absoluteUrl,
+  head,
+} from '../src/utils/head.js';
+import {
+  assetPath,
+  normalizeOrigin,
+} from '../src/utils/paths.js';
+import {
+  CATEGORIES,
+  CATEGORY_META,
+  colors,
+  getColor,
+  colorsForProduct,
+  findBySlug,
+  byCategory,
+  validateProducts,
+  assertValidProducts,
+  productUrl,
+  productSeoUrl,
+  categorySeoUrl,
+  products,
+} from '../src/index.js';
+import type { Product } from '../src/data/types.js';
+
+describe('assetPath', () => {
+  it('adds a leading slash when missing', () => {
+    expect(assetPath('images/products/x.png')).toBe('/images/products/x.png');
+  });
+
+  it('preserves an existing leading slash', () => {
+    expect(assetPath('/images/products/x.png')).toBe('/images/products/x.png');
+  });
+});
+
+describe('normalizeOrigin', () => {
+  it('accepts http and https origins', () => {
+    expect(normalizeOrigin('https://example.com')).toBe('https://example.com');
+    expect(normalizeOrigin('http://localhost:3000')).toBe('http://localhost:3000');
+  });
+
+  it('strips the trailing slash and keeps only the origin', () => {
+    expect(normalizeOrigin('https://example.com/')).toBe('https://example.com');
+    expect(normalizeOrigin('https://example.com/shop/')).toBe('https://example.com');
+  });
+
+  it('rejects non-http(s) and malformed values', () => {
+    expect(normalizeOrigin('ftp://example.com')).toBeNull();
+    expect(normalizeOrigin('not a url')).toBeNull();
+    expect(normalizeOrigin('')).toBeNull();
+  });
+});
+
+describe('CATEGORIES / CATEGORY_META', () => {
+  it('is exactly the three MVP categories', () => {
+    expect(CATEGORIES).toEqual(['stoles', 'caps', 'robes']);
+  });
+
+  it('has meta for every category', () => {
+    for (const c of CATEGORIES) {
+      expect(CATEGORY_META[c]).toBeDefined();
+      expect(CATEGORY_META[c].slug).toBe(c);
+      expect(CATEGORY_META[c].name.length).toBeGreaterThan(0);
+      expect(CATEGORY_META[c].plural.length).toBeGreaterThan(0);
+      expect(CATEGORY_META[c].blurb.length).toBeGreaterThan(0);
+    }
+  });
+});
+
+describe('colors', () => {
+  it('has unique ids', () => {
+    const ids = colors.map((c) => c.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it('has non-empty names and hex values', () => {
+    for (const c of colors) {
+      expect(c.name.length).toBeGreaterThan(0);
+      expect(/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(c.hex)).toBe(true);
+    }
+  });
+
+  it('resolves by id and returns undefined for unknown ids', () => {
+    expect(getColor('navy')?.name).toBe('Navy');
+    expect(getColor('does-not-exist')).toBeUndefined();
+  });
+
+  it('colorsForProduct drops unknown ids', () => {
+    const result = colorsForProduct(['navy', 'unknown', 'gold']);
+    expect(result.map((c) => c.id)).toEqual(['navy', 'gold']);
+  });
+});
+
+describe('product data (sample catalogue)', () => {
+  it('is non-empty and covers all three categories', () => {
+    expect(products.length).toBeGreaterThan(0);
+    for (const c of CATEGORIES) {
+      expect(byCategory(products, c).length).toBeGreaterThan(0);
+    }
+  });
+
+  it('validates cleanly (unique slugs, valid categories, known colors, non-empty fields)', () => {
+    expect(validateProducts(products)).toEqual([]);
+    expect(() => assertValidProducts(products)).not.toThrow();
+  });
+
+  it('finds a product by slug', () => {
+    expect(findBySlug(products, 'faculty-stole')?.name).toBe('Faculty Stole');
+    expect(findBySlug(products, 'nope')).toBeUndefined();
+  });
+
+  it('filters by category', () => {
+    const caps = byCategory(products, 'caps');
+    expect(caps.length).toBeGreaterThanOrEqual(2);
+    for (const p of caps) expect(p.category).toBe('caps');
+  });
+});
+
+describe('validateProducts — negative cases', () => {
+  // Helpers to build a catalogue entry that is intentionally invalid. Because
+  // `Product`'s required fields are typed as required, the helpers type-cast
+  // so the broken field can be supplied without fighting the type system.
+  const invalid = (overrides: object): Product[] =>
+    [({ ...products[0], ...overrides }) as Product];
+
+  it('flags duplicate slugs', () => {
+    const bad = [
+      { ...products[0], slug: 'x' },
+      { ...products[1], slug: 'x' },
+    ] as Product[];
+    expect(validateProducts(bad).some((e) => e.message.includes('duplicate'))).toBe(true);
+  });
+
+  it('flags unknown color references', () => {
+    const bad = invalid({ colorIds: ['navy', 'made-up'] });
+    expect(validateProducts(bad).some((e) => e.message.includes('unknown color'))).toBe(true);
+  });
+
+  it('flags invalid categories', () => {
+    const bad = invalid({ category: 'shoes' as never });
+    expect(validateProducts(bad).some((e) => e.message.includes('invalid category'))).toBe(true);
+  });
+
+  it('flags empty required fields', () => {
+    const bad = invalid({ name: '' });
+    expect(validateProducts(bad).some((e) => e.message.includes('name is empty'))).toBe(true);
+  });
+
+  it('flags non-root-relative image paths', () => {
+    const bad = invalid({ image: 'images/products/x.png' });
+    expect(validateProducts(bad).some((e) => e.message.includes('not root-relative'))).toBe(true);
+  });
+
+  it('throws a readable error via assertValidProducts', () => {
+    const bad = invalid({ colorIds: ['nope'] });
+    expect(() => assertValidProducts(bad)).toThrow(/Invalid product catalogue/);
+  });
+});
+
+describe('head helper', () => {
+  it('builds an absolute URL from the configured origin', () => {
+    expect(absoluteUrl('/')).toBe(
+      'https://graduation-collection.example.com/',
+    );
+    expect(absoluteUrl('/products/faculty-stole')).toBe(
+      'https://graduation-collection.example.com/products/faculty-stole',
+    );
+  });
+
+  it('renders a complete head block with title, description, and OG tags', () => {
+    const block = head({
+      title: 'Test Title',
+      description: 'Test description',
+      path: '/test',
+    });
+    expect(block).toContain('<title>Test Title</title>');
+    expect(block).toContain('name="description"');
+    expect(block).toContain('Test description');
+    expect(block).toContain('og:title');
+    expect(block).toContain('og:description');
+    expect(block).toContain('rel="canonical"');
+  });
+
+  it('falls back to the site default title and description when empty', () => {
+    const block = head({ title: '', description: '', path: '/' });
+    expect(block).toContain('Graduation Collection');
+    expect(block).toContain('<title>');
+  });
+});
+
+describe('SEO URL helpers', () => {
+  const first = products[0] as Product;
+
+  it('builds an absolute product URL from a valid origin', () => {
+    expect(productUrl(first, 'https://example.com')).toBe(
+      `https://example.com/products/${first.slug}`,
+    );
+  });
+
+  it('returns null for an invalid origin', () => {
+    expect(productUrl(first, 'not a url')).toBeNull();
+  });
+
+  it('uses the configured SITE_ORIGIN for productSeoUrl', () => {
+    // The sample config points to an example domain; assert it round-trips.
+    expect(productSeoUrl(first.slug)).toContain('/products/');
+  });
+
+  it('uses the configured SITE_ORIGIN for categorySeoUrl', () => {
+    expect(categorySeoUrl('stoles')).toContain('/shop/stoles');
+  });
+});

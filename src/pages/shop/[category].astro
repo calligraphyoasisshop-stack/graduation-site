@@ -1,0 +1,122 @@
+---
+import Layout from '../../components/Layout.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import { site } from '../../config/site.js';
+import { products, byCategory, assertValidProducts } from '../../data/products.js';
+import { CATEGORIES, CATEGORY_META } from '../../data/types.js';
+import { generalWhatsAppLink, externalLinkAttrs } from '../../utils/whatsapp.js';
+
+assertValidProducts(products);
+
+export function getStaticPaths() {
+  return CATEGORIES.map((c) => ({ params: { category: c } }));
+}
+
+const { category } = Astro.params as { category: (typeof CATEGORIES)[number] };
+const meta = CATEGORY_META[category];
+const items = byCategory(products, category);
+const whatsapp = generalWhatsAppLink();
+---
+
+<Layout
+  meta={{
+    title: `${meta.plural} — ${site.name}`,
+    description: meta.blurb,
+    path: `/shop/${category}`,
+  }}
+  bodyClass="page-shop"
+>
+  <section class="section" aria-labelledby="shop-heading">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{meta.plural}</span>
+      </nav>
+
+      <p class="eyebrow">Category</p>
+      <h1 id="shop-heading">{meta.plural}</h1>
+      <p class="lead shop-blurb">{meta.blurb}</p>
+      <p class="shop-count muted">{items.length} {items.length === 1 ? 'style' : 'styles'}</p>
+
+      <div class="product-grid">
+        {items.map((p) => (
+          <ProductCard product={p} />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {whatsapp && (
+    <section class="section shop-cta" aria-labelledby="shop-cta-heading">
+      <div class="container center">
+        <h2 id="shop-cta-heading" class="section-heading">
+          Questions about {meta.plural.toLowerCase()}?
+        </h2>
+        <p class="lead center-lead">
+          Send us a message and we'll help you find the right one.
+        </p>
+        <a
+          href={whatsapp}
+          target="_blank"
+          {...externalLinkAttrs()}
+          class="btn btn-whatsapp"
+        >
+          Ask on WhatsApp
+        </a>
+      </div>
+    </section>
+  )}
+</Layout>
+
+<style>
+  .breadcrumbs {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: 0.88rem;
+    margin-bottom: var(--space-5);
+    color: var(--muted);
+  }
+
+  .breadcrumbs a {
+    color: var(--navy);
+  }
+
+  .shop-blurb {
+    margin-bottom: var(--space-3);
+  }
+
+  .shop-count {
+    font-size: 0.88rem;
+    margin-bottom: var(--space-5);
+  }
+
+  .product-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-4);
+  }
+
+  @media (min-width: 480px) {
+    .product-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 900px) {
+    .product-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .shop-cta {
+    background: var(--ivory-soft);
+    border-top: 1px solid var(--line);
+  }
+
+  .center-lead {
+    margin-inline: auto;
+    margin-bottom: var(--space-4);
+  }
+</style>

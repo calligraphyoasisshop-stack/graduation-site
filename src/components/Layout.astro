@@ -1,0 +1,31 @@
+---
+import Header from './Header.astro';
+import Footer from './Footer.astro';
+import '../styles/global.css';
+import { head } from '../utils/head.js';
+import type { PageMeta } from '../utils/head.js';
+
+interface Props {
+  /** Page metadata for the <head> block. */
+  meta: PageMeta;
+  /** Optional class for the <body>. */
+  bodyClass?: string;
+}
+
+const { meta, bodyClass } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    {head(meta)}
+  </head>
+  <body class={bodyClass ?? ''}>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Header />
+    <main id="main" class="site-main">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

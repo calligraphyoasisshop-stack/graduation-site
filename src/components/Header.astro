@@ -1,0 +1,217 @@
+---
+import { site } from '../config/site.js';
+import { CATEGORIES, CATEGORY_META } from '../data/types.js';
+import { generalWhatsAppLink, externalLinkAttrs } from '../utils/whatsapp.js';
+
+/**
+ * Sticky site header with the brand, primary category nav, and a WhatsApp CTA.
+ * The mobile menu is pure CSS (checkbox) — no JS required.
+ */
+const waLink = generalWhatsAppLink();
+const waAttrs = externalLinkAttrs();
+---
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="/" aria-label={`${site.name} — home`}>
+      <span class="brand-mark" aria-hidden="true">GC</span>
+      <span class="brand-text">
+        <span class="brand-name">{site.name}</span>
+        <span class="brand-tag">{site.tagline}</span>
+      </span>
+    </a>
+
+    <nav class="site-nav" aria-label="Primary">
+      <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-hidden="true" />
+      <label for="nav-toggle" class="nav-burger" aria-hidden="true">
+        <span></span><span></span><span></span>
+      </label>
+
+      <ul class="nav-list" id="primary-menu">
+        <li>
+          <a href="/" class="nav-link" aria-current={Astro.url.pathname === '/' ? 'page' : undefined}>
+            Home
+          </a>
+        </li>
+        {
+          CATEGORIES.map((c) => (
+            <li>
+              <a href={`/shop/${c}`} class="nav-link" aria-current={Astro.url.pathname === `/shop/${c}` ? 'page' : undefined}>
+                {CATEGORY_META[c].plural}
+              </a>
+            </li>
+          ))
+        }
+        {
+          waLink && (
+            <li>
+              <a
+                href={waLink}
+                class="nav-link nav-link-cta"
+                {...waAttrs}
+              >
+                WhatsApp
+              </a>
+            </li>
+          )
+        }
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: color-mix(in srgb, var(--ivory-soft) 92%, transparent);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+  }
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    min-height: 68px;
+    flex-wrap: wrap;
+    padding-block: var(--space-3);
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+  .brand-mark {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--navy);
+    color: var(--ivory-soft);
+    font-family: var(--font-serif);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    font-size: 1rem;
+    border: 2px solid var(--gold);
+  }
+  .brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.1;
+  }
+  .brand-name {
+    font-family: var(--font-serif);
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: var(--navy);
+  }
+  .brand-tag {
+    font-size: 0.72rem;
+    color: var(--muted);
+    letter-spacing: 0.02em;
+  }
+
+  /* Mobile-first nav: hamburger menu */
+  .site-nav {
+    position: relative;
+  }
+  .nav-toggle {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .nav-burger {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 10px;
+    cursor: pointer;
+    border-radius: 10px;
+  }
+  .nav-burger span {
+    width: 24px;
+    height: 2px;
+    background: var(--navy);
+    border-radius: 2px;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+  }
+  .nav-list {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    min-width: 220px;
+    margin: 0;
+    padding: var(--space-2);
+    list-style: none;
+    background: var(--ivory-soft);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    display: none;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .nav-toggle:checked ~ .nav-list {
+    display: flex;
+  }
+  .nav-toggle:checked ~ .nav-burger span:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+  }
+  .nav-toggle:checked ~ .nav-burger span:nth-child(2) {
+    opacity: 0;
+  }
+  .nav-toggle:checked ~ .nav-burger span:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+  }
+  .nav-list li + li {
+    margin-top: 2px;
+  }
+  .nav-link {
+    display: flex;
+    align-items: center;
+    padding: 0.6rem 0.9rem;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--navy);
+  }
+  .nav-link:hover,
+  .nav-link:focus-visible {
+    background: color-mix(in srgb, var(--navy) 8%, transparent);
+  }
+  .nav-link[aria-current='page'] {
+    background: color-mix(in srgb, var(--gold) 22%, transparent);
+    color: var(--navy);
+  }
+  .nav-link-cta {
+    color: #157a40;
+  }
+
+  /* Tablet / desktop: inline nav, no burger */
+  @media (min-width: 760px) {
+    .nav-burger {
+      display: none;
+    }
+    .nav-list {
+      position: static;
+      display: flex;
+      align-items: center;
+      gap: var(--space-1);
+      min-width: 0;
+      padding: 0;
+      background: transparent;
+      border: 0;
+      box-shadow: none;
+      flex-direction: row;
+    }
+    .nav-list li + li {
+      margin-top: 0;
+    }
+    .nav-link {
+      padding: 0.5rem 0.9rem;
+    }
+  }
+</style>

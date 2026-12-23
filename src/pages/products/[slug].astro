@@ -1,0 +1,357 @@
+---
+import Layout from '../../components/Layout.astro';
+import ColorSwatches from '../../components/ColorSwatches.astro';
+import { site } from '../../config/site.js';
+import { products, assertValidProducts, byCategory } from '../../data/products.js';
+import { CATEGORY_META } from '../../data/types.js';
+import { colorsForProduct } from '../../data/colors.js';
+import {
+  productWhatsAppLink,
+  generalWhatsAppLink,
+  baseUrl,
+  externalLinkAttrs,
+} from '../../utils/whatsapp.js';
+
+assertValidProducts(products);
+
+export function getStaticPaths() {
+  return products.map((p) => ({ params: { slug: p.slug } }));
+}
+
+const { slug } = Astro.params as { slug: string };
+const product = products.find((p) => p.slug === slug)!;
+const colors = colorsForProduct(product.colorIds);
+const category = CATEGORY_META[product.category];
+const whatsapp = productWhatsAppLink(product);
+const generalWhatsapp = generalWhatsAppLink();
+
+// Build the inline color→CTA enhancement as a plain-JS string in the
+// frontmatter, then inject it verbatim. Astro does not interpolate `{...}`
+// expressions inside <script> tags and compiles their bodies as TSX, so we
+// pre-serialize every dynamic value here.
+const waBaseUrl = baseUrl() ?? '';
+const colorPairsJson = JSON.stringify(colors.map((c) => [c.id, c.name]));
+const productNameJson = JSON.stringify(product.name);
+
+const colorCtaScript = `
+(function () {
+  var cta = document.querySelector('[data-wa-cta]');
+  var radios = Array.prototype.slice.call(
+    document.querySelectorAll('input[name="product-color"]'),
+  );
+  var base = ${JSON.stringify(waBaseUrl)};
+  var colorPairs = ${colorPairsJson};
+  var productName = ${productNameJson};
+
+  if (!cta || !base) return;
+
+  var idToName = {};
+  for (var i = 0; i < colorPairs.length; i++) {
+    idToName[colorPairs[i][0]] = colorPairs[i][1];
+  }
+
+  function refresh() {
+    var selected = null;
+    for (var j = 0; j < radios.length; j++) {
+      if (radios[j].checked) { selected = radios[j]; break; }
+    }
+    var colorName = selected ? idToName[selected.value] : undefined;
+    var colorPart = colorName ? ' (color: ' + colorName + ')' : '';
+    var message =
+      'Hello, I\\'m interested in ' +
+      productName +
+      colorPart +
+      '. Could you share more details?';
+    cta.href = base + '?text=' + encodeURIComponent(message);
+  }
+
+  for (var k = 0; k < radios.length; k++) {
+    radios[k].addEventListener('change', refresh);
+  }
+  refresh();
+})();
+`;
+---
+
+<Layout
+  meta={{
+    title: `${product.name} — ${site.name}`,
+    description: product.shortDescription,
+    path: `/products/${product.slug}`,
+  }}
+  bodyClass="page-product"
+>
+  <article class="section" aria-labelledby="product-heading">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span aria-hidden="true">/</span>
+        <a href={`/shop/${product.category}`}>{category.plural}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{product.name}</span>
+      </nav>
+
+      <div class="product-detail">
+        <!-- Image -->
+        <div class="product-detail-media">
+          <img
+            src={product.image}
+            alt={`${product.name} — sample image`}
+            width="800"
+            height="600"
+            fetchpriority="high"
+          />
+        </div>
+
+        <!-- Details -->
+        <div class="product-detail-body">
+          <span class="badge product-detail-category">{category.name}</span>
+          <h1 id="product-heading">{product.name}</h1>
+          {product.type && (
+            <p class="product-detail-type muted">Type: {product.type}</p>
+          )}
+
+          <p class="product-detail-desc">{product.shortDescription}</p>
+          {product.description && (
+            <p class="product-detail-desc product-detail-desc-long">
+              {product.description}
+            </p>
+          )}
+
+          {product.availabilityLabel && (
+            <p class="product-detail-availability">
+              <span class="badge">Sample</span>
+            </p>
+          )}
+
+          {product.price !== undefined && product.currency && (
+            <p class="product-detail-price">
+              <strong>
+                {product.currency} {product.price.toLocaleString()}
+              </strong>
+            </p>
+          )}
+
+          <!-- Color selection -->
+          <ColorSwatches
+            colors={colors}
+            productName={product.name}
+          />
+
+          <!-- CTA -->
+          <div class="product-detail-actions" data-product-name={product.name}>
+            {whatsapp && (
+              <a
+                href={whatsapp}
+                data-wa-cta
+                target="_blank"
+                {...externalLinkAttrs()}
+                class="btn btn-whatsapp btn-block"
+              >
+                Enquire on WhatsApp
+              </a>
+            )}
+            {generalWhatsapp && (
+              <a
+                href={generalWhatsapp}
+                target="_blank"
+                {...externalLinkAttrs()}
+                class="btn btn-ghost btn-block"
+              >
+                Ask a question
+              </a>
+            )}
+          </div>
+
+          <p class="note product-detail-note">{site.sampleContentNote}</p>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <script set:html={colorCtaScript} />
+
+  <!-- Related products -->
+  {(() => {
+    const related = byCategory(products, product.category).filter(
+      (p) => p.slug !== product.slug,
+    );
+    if (related.length === 0) return null;
+    return (
+      <section class="section related-section" aria-labelledby="related-heading">
+        <div class="container">
+          <h2 id="related-heading" class="section-heading">
+            More {category.plural.toLowerCase()}
+          </h2>
+          <div class="related-grid">
+            {related.map((p) => (
+              <a href={`/products/${p.slug}`} class="related-card">
+                <img
+                  src={p.image}
+                  alt={`${p.name} — sample image`}
+                  width="800"
+                  height="600"
+                  loading="lazy"
+                />
+                <span class="related-name">{p.name}</span>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  })()}
+</Layout>
+
+<style>
+  .breadcrumbs {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    font-size: 0.88rem;
+    margin-bottom: var(--space-5);
+    color: var(--muted);
+  }
+
+  .breadcrumbs a {
+    color: var(--navy);
+  }
+
+  .product-detail {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-5);
+  }
+
+  @media (min-width: 760px) {
+    .product-detail {
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-7);
+    }
+  }
+
+  .product-detail-media {
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: var(--ivory-soft);
+    border: 1px solid var(--line);
+  }
+
+  .product-detail-media img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+
+  .product-detail-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .product-detail-category {
+    align-self: flex-start;
+  }
+
+  .product-detail-type {
+    font-size: 0.92rem;
+  }
+
+  .product-detail-desc {
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+
+  .product-detail-desc-long {
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+
+  .product-detail-availability {
+    display: flex;
+    align-items: center;
+  }
+
+  .product-detail-price {
+    font-size: 1.25rem;
+    color: var(--navy);
+  }
+
+  .product-detail-actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    margin-top: var(--space-2);
+  }
+
+  @media (min-width: 480px) {
+    .product-detail-actions {
+      flex-direction: row;
+    }
+
+    .product-detail-actions .btn {
+      flex: 1;
+    }
+  }
+
+  .product-detail-note {
+    margin-top: var(--space-3);
+  }
+
+  .related-section {
+    background: var(--ivory-soft);
+    border-top: 1px solid var(--line);
+  }
+
+  .related-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-3);
+  }
+
+  @media (min-width: 480px) {
+    .related-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 760px) {
+    .related-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .related-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-3);
+    background: var(--ivory);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    transition: box-shadow 0.12s ease, transform 0.12s ease;
+    color: inherit;
+  }
+
+  .related-card:hover,
+  .related-card:focus-visible {
+    box-shadow: var(--shadow-sm);
+    transform: translateY(-2px);
+    color: inherit;
+  }
+
+  .related-card img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: var(--radius-sm);
+  }
+
+  .related-name {
+    font-weight: 600;
+    color: var(--navy);
+    font-size: 0.95rem;
+  }
+</style>

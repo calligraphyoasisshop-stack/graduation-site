@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://graduation-collection.example.com/sitemap.xml

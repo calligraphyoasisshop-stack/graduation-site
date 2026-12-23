@@ -1,0 +1,136 @@
+---
+import type { Color } from '../data/types.js';
+
+interface Props {
+  colors: Color[];
+  /**
+   * The currently selected color id, or `undefined` when the user has not
+   * made a choice yet.
+   */
+  selectedColorId?: string;
+  /**
+   * When set, render a hidden radio input that is "checked" by default and
+   * represent the first color as the default selection.
+   */
+  defaultColorId?: string;
+  /**
+   * The name of the product, used to build the aria-label for the radio group.
+   */
+  productName?: string;
+}
+
+const { colors, selectedColorId, defaultColorId, productName } = Astro.props;
+const selected = selectedColorId ?? defaultColorId;
+---
+
+{
+  colors.length > 0 && (
+    <fieldset class="color-picker" role="radiogroup" aria-label={`${productName ?? 'Product'} — choose a color`}>
+      <legend class="color-picker-legend">
+        Select a color <span class="muted color-picker-hint">(optional)</span>
+      </legend>
+      <div class="color-picker-options">
+        {colors.map((c) => {
+          const checked = selected === c.id;
+          return (
+            <label class="color-option" data-selected={checked ? 'true' : undefined}>
+              <input
+                type="radio"
+                name="product-color"
+                value={c.id}
+                checked={checked}
+                class="color-radio"
+                aria-label={c.name}
+              />
+              <span
+                class="color-swatch"
+                style={`background:${c.hex};`}
+                aria-hidden="true"
+              >
+              </span>
+              <span class="color-name">{c.name}</span>
+            </label>
+          );
+        })}
+      </div>
+    </fieldset>
+  )
+}
+
+<style>
+  .color-picker {
+    border: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .color-picker-legend {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--navy);
+    margin-bottom: var(--space-3);
+  }
+
+  .color-picker-hint {
+    font-weight: 400;
+    font-size: 0.85rem;
+  }
+
+  .color-picker-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  .color-option {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    border: 2px solid var(--line);
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: border-color 0.12s ease, background 0.12s ease;
+    background: var(--ivory-soft);
+  }
+
+  .color-option:hover,
+  .color-option:focus-within {
+    border-color: var(--navy-soft);
+    background: color-mix(in srgb, var(--navy) 4%, var(--ivory-soft));
+  }
+
+  .color-option[data-selected='true'] {
+    border-color: var(--navy);
+    background: color-mix(in srgb, var(--navy) 8%, var(--ivory-soft));
+  }
+
+  .color-radio {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+    margin: 0;
+  }
+
+  .color-radio:focus-visible + .color-swatch {
+    outline: 3px solid var(--gold);
+    outline-offset: 2px;
+  }
+
+  .color-swatch {
+    display: inline-block;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 2px solid var(--ivory-soft);
+    box-shadow: 0 0 0 1px var(--line);
+    flex-shrink: 0;
+  }
+
+  .color-name {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+</style>
