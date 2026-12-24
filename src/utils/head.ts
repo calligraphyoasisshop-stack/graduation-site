@@ -19,6 +19,7 @@
 
 import { site, SITE_ORIGIN } from '../config/site.js';
 import { normalizeOrigin } from './paths.js';
+import { locales, defaultLocale, localePath } from '../i18n/translations.js';
 
 export interface PageMeta {
   /** Human-readable page title. Falls back to `site.seo.title`. */
@@ -27,14 +28,48 @@ export interface PageMeta {
   description: string;
   /** Canonical path for this page, root-relative (e.g. "/products/slug"). */
   path: string;
+  /**
+   * Locale this page is rendered for. Defaults to `en` when omitted, which
+   * keeps the canonical URL and metadata consistent for single-locale callers.
+   */
+  locale?: string;
+  /** Arabic override for the page title (used when `locale` is 'ar'). */
+  titleAr?: string;
+  /** Arabic override for the description (used when `locale` is 'ar'). */
+  descriptionAr?: string;
 }
 
-/** Build the absolute canonical URL for a page path, or `null` if the origin is invalid. */
-export function absoluteUrl(path: string): string | null {
+const KNOWN_LOCALES: ReadonlySet<string> = new Set<string>(locales);
+
+/**
+ * Build the absolute canonical URL for a page path in the given locale, or
+ * `null` if the origin is invalid.
+ *
+ *   absoluteUrl('/products/slug', 'en') => 'https://origin/en/products/slug'
+ *   absoluteUrl('/', 'ar')              => 'https://origin/ar/'
+ *   absoluteUrl('/test')                => 'https://origin/test'  (no locale)
+ *
+ * When no locale is given the path is used verbatim; with a known locale the
+ * path is locale-prefixed (any existing prefix is replaced).
+ */
+export function absoluteUrl(path: string, locale?: string): string | null {
   const origin = normalizeOrigin(SITE_ORIGIN);
   if (!origin) return null;
-  const clean = path.startsWith('/') ? path : `/${path}`;
+  let clean = path.trim();
+  if (!clean.startsWith('/')) clean = `/${clean}`;
+  if (locale && KNOWN_LOCALES.has(locale)) {
+    clean = localePath(clean, locale);
+  }
   return `${origin}${clean}`;
+}
+
+/** Escape a string for safe inclusion in an HTML attribute value. */
+function htmlAttr(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
 }
 
 /**
@@ -49,29 +84,43 @@ export function absoluteUrl(path: string): string | null {
  * @param meta  Page metadata (title, description, canonical path).
  */
 export function head(meta: PageMeta): string {
-  const title = meta.title || site.seo.title;
-  const description = meta.description || site.seo.description;
-  const url = absoluteUrl(meta.path);
+  const locale =
+    meta.locale && KNOWN_LOCALES.has(meta.locale) ? meta.locale : defaultLocale;
+  const isArabic = locale === 'ar';
+
+  const title = (isArabic ? meta.titleAr ?? meta.title : meta.title) || site.seo.title;
+  const description =
+    (isArabic ? meta.descriptionAr ?? meta.description : meta.description) ||
+    site.seo.description;
+  const url = absoluteUrl(meta.path, locale);
 
   const tags: string[] = [
     `<meta charset="utf-8" />`,
     `<meta name="viewport" content="width=device-width, initial-scale=1" />`,
     `<title>${title}</title>`,
-    `<meta name="description" content="${description}" />`,
+    `<meta name="description" content="${htmlAttr(description)}" />`,
     `<meta name="theme-color" content="#801835" />`,
     `<link rel="icon" href="/favicon.svg" type="image/svg+xml" />`,
   ];
   if (url) {
     tags.push(`<link rel="canonical" href="${url}" />`);
   }
+  // hreflang alternates: every page exists in both locales, so emit the full
+  // set (en + ar) regardless of which locale this copy is.
+  for (const l of locales) {
+    const alternateUrl = absoluteUrl(meta.path, l);
+    if (alternateUrl) {
+      tags.push(`<link rel="hreflang" hreflang="${l}" href="${alternateUrl}" />`);
+    }
+  }
   if (url) {
     tags.push(`<meta property="og:url" content="${url}" />`);
   }
   tags.push(
     `<meta property="og:type" content="website" />`,
-    `<meta property="og:site_name" content="${site.name}" />`,
-    `<meta property="og:title" content="${title}" />`,
-    `<meta property="og:description" content="${description}" />`,
+    `<meta property="og:site_name" content="${htmlAttr(site.name)}" />`,
+    `<meta property="og:title" content="${htmlAttr(title)}" />`,
+    `<meta property="og:description" content="${htmlAttr(description)}" />`,
     `<meta name="twitter:card" content="summary" />`,
   );
 

@@ -10,14 +10,14 @@ describe('buildSitemapXml', () => {
     const xml = buildSitemapXml('https://example.com', [
       { loc: '/' },
       { loc: '/shop/stoles', lastmod: '2026-01-01', changefreq: 'monthly', priority: 0.8 },
-      { loc: '/products/faculty-stole', priority: 0.6 },
+      { loc: '/products/velvet-stole', priority: 0.6 },
     ]);
     expect(xml).toContain('<?xml version="1.0" encoding="UTF-8"?>');
     expect(xml).toContain('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">');
     expect(xml).toContain('<url>');
     expect(xml).toContain('<loc>https://example.com/</loc>');
     expect(xml).toContain('<loc>https://example.com/shop/stoles</loc>');
-    expect(xml).toContain('<loc>https://example.com/products/faculty-stole</loc>');
+    expect(xml).toContain('<loc>https://example.com/products/velvet-stole</loc>');
     expect(xml).toContain('<lastmod>2026-01-01</lastmod>');
     expect(xml).toContain('<changefreq>monthly</changefreq>');
     expect(xml).toContain('<priority>0.8</priority>');

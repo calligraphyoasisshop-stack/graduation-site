@@ -12,4 +12,11 @@ import { defineConfig } from 'astro/config';
 // `Astro.url.pathname`-aware routing before changing this value.
 export default defineConfig({
   output: 'static',
+  i18n: {
+    defaultLocale: 'en',
+    locales: ['en', 'ar'],
+    routing: {
+      prefixDefaultLocale: true,
+    },
+  },
 });

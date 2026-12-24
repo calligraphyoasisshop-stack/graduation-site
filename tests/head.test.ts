@@ -119,8 +119,8 @@ describe('head() helper — HTML block contract', () => {
   });
 
   it('keeps the absolute canonical URL built from the configured origin', () => {
-    const url = absoluteUrl('/test');
-    expect(url).toBe('https://yara-embroidery.example.com/test');
+    const url = absoluteUrl('/en/test', 'en');
+    expect(url).toBe('https://yara-embroidery.example.com/en/test');
     if (url === null) throw new Error('absoluteUrl should not be null in this test');
     expect(sample).toMatch(new RegExp(`rel="canonical" href="${url.replace(/[/\\^$*+?.()|[\]{}]/g, '\\$&')}"`, 'i'));
     // No relative canonical URL should leak in.
@@ -136,9 +136,11 @@ describe('head() helper — HTML block contract', () => {
 
 describe('Built site — document structure (when dist/ is present)', () => {
   const pages = [
-    'index.html',
-    '404.html',
-    ...CATEGORIES.map((c) => `shop/${c}/index.html`),
+    'en/index.html',
+    'ar/index.html',
+    'en/404.html',
+    'ar/404.html',
+    ...CATEGORIES.flatMap((c) => [`en/shop/${c}/index.html`, `ar/shop/${c}/index.html`]),
   ].filter((rel) => existsSync(path.join(DIST, rel)));
 
   // Skip the whole suite when there is no build to inspect (e.g. fresh clone
@@ -187,7 +189,7 @@ describe('Built site — document structure (when dist/ is present)', () => {
   }
 
   pagesIt('renders the configured site name into the <title>', () => {
-    const html = readBuilt('index.html');
+    const html = readBuilt('en/index.html');
     expect(html).not.toBeNull();
     const doc = splitDocument(html!);
     expect(doc).not.toBeNull();

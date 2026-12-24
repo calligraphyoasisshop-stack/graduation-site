@@ -7,8 +7,6 @@
 //
 // PLACEHOLDERS — replace before public launch:
 //   - SITE_ORIGIN        : use the real deployment origin
-//   - site.whatsapp      : real international, digits-only number
-//   - site.instagram     : real Instagram profile URL
 //   - site.facebook      : real Facebook page URL
 // ---------------------------------------------------------------------------
 
@@ -52,10 +50,9 @@ export const site: SiteConfig = {
   tagline: 'Custom embroidery & stitch work — made with care.',
   description:
     "Yara's Embroidery — custom embroidery, monograms, and stitched designs on fabric. Browse our work and reach out on WhatsApp to enquire.",
-  // PLACEHOLDER — replace with the real business number (digits only).
-  whatsapp: '967700000000',
+  whatsapp: '96176009817',
   instagram: {
-    url: 'https://www.instagram.com/yaraembroidery',
+    url: 'https://www.instagram.com/yaraembroiderymagic/',
   },
   facebook: {
     url: 'https://www.facebook.com/yaraembroidery',

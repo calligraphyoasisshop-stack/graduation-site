@@ -107,7 +107,7 @@ describe('product data (sample catalogue)', () => {
   });
 
   it('finds a product by slug', () => {
-    expect(findBySlug(products, 'faculty-stole')?.name).toBe('Faculty Stole');
+    expect(findBySlug(products, 'velvet-stole')?.name).toBe('Velvet Stole');
     expect(findBySlug(products, 'nope')).toBeUndefined();
   });
 
@@ -160,12 +160,11 @@ describe('validateProducts — negative cases', () => {
 });
 
 describe('head helper', () => {
-  it('builds an absolute URL from the configured origin', () => {
-    expect(absoluteUrl('/')).toBe(
-      'https://yara-embroidery.example.com/',
-    );
-    expect(absoluteUrl('/products/faculty-stole')).toBe(
-      'https://yara-embroidery.example.com/products/faculty-stole',
+  it('builds an absolute URL from the configured origin (locale-prefixed)', () => {
+    expect(absoluteUrl('/', 'en')).toBe('https://yara-embroidery.example.com/en/');
+    expect(absoluteUrl('/', 'ar')).toBe('https://yara-embroidery.example.com/ar/');
+    expect(absoluteUrl('/products/velvet-stole', 'en')).toBe(
+      'https://yara-embroidery.example.com/en/products/velvet-stole',
     );
   });
 
@@ -173,7 +172,7 @@ describe('head helper', () => {
     const block = head({
       title: 'Test Title',
       description: 'Test description',
-      path: '/test',
+      path: '/en/test',
     });
     expect(block).toContain('<title>Test Title</title>');
     expect(block).toMatch(/<meta name="description" content="Test description"/i);
@@ -183,7 +182,7 @@ describe('head helper', () => {
   });
 
   it('falls back to the site default title and description when empty', () => {
-    const block = head({ title: '', description: '', path: '/' });
+    const block = head({ title: '', description: '', path: '/en/' });
     expect(block).toContain(site.seo.title);
     expect(block).toMatch(/<meta name="description" content="[^"]+"/i);
   });
@@ -202,12 +201,13 @@ describe('SEO URL helpers', () => {
     expect(productUrl(first, 'not a url')).toBeNull();
   });
 
-  it('uses the configured SITE_ORIGIN for productSeoUrl', () => {
-    // The sample config points to an example domain; assert it round-trips.
-    expect(productSeoUrl(first.slug)).toContain('/products/');
+  it('uses the configured SITE_ORIGIN for productSeoUrl (locale-prefixed)', () => {
+    expect(productSeoUrl(first.slug, 'en')).toContain('/en/products/');
+    expect(productSeoUrl(first.slug, 'ar')).toContain('/ar/products/');
   });
 
-  it('uses the configured SITE_ORIGIN for categorySeoUrl', () => {
-    expect(categorySeoUrl('stoles')).toContain('/shop/stoles');
+  it('uses the configured SITE_ORIGIN for categorySeoUrl (locale-prefixed)', () => {
+    expect(categorySeoUrl('stoles', 'en')).toContain('/en/shop/stoles');
+    expect(categorySeoUrl('stoles', 'ar')).toContain('/ar/shop/stoles');
   });
 });

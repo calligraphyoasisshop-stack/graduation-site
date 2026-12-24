@@ -13,6 +13,12 @@ export interface CategoryMeta {
   plural: string;
   /** One-sentence description shown on the category page. */
   blurb: string;
+  /** Arabic display name, singular. */
+  nameAr?: string;
+  /** Arabic display name, plural. */
+  pluralAr?: string;
+  /** Arabic one-sentence description. */
+  blurbAr?: string;
 }
 
 export const CATEGORY_META: Record<Category, CategoryMeta> = {
@@ -21,7 +27,11 @@ export const CATEGORY_META: Record<Category, CategoryMeta> = {
     name: 'Stole',
     plural: 'Stoles',
     blurb:
-      'Honor stoles and academic sashes that mark honors, majors, societies and achievements.',
+      'Graduation stoles and sashes in crepe, satin and velvet, ready for custom embroidery.',
+    nameAr: 'ستول',
+    pluralAr: 'ستولات',
+    blurbAr:
+      'ستولات تخرج من القماش الكريب والساتان والمخمل، جاهزة للتطريز حسب الطلب.',
   },
   caps: {
     slug: 'caps',
@@ -29,6 +39,9 @@ export const CATEGORY_META: Record<Category, CategoryMeta> = {
     plural: 'Caps',
     blurb:
       'Graduation caps and mortarboards in classic and contemporary styles.',
+    nameAr: 'قبعة',
+    pluralAr: 'قبّعات',
+    blurbAr: 'قبّعات تخرج وعملات أكاديمية بقطع كلاسيكية وعصرية.',
   },
   robes: {
     slug: 'robes',
@@ -36,6 +49,10 @@ export const CATEGORY_META: Record<Category, CategoryMeta> = {
     plural: 'Robes',
     blurb:
       'Graduation gowns and robes, including faculty, doctoral and academic styles.',
+    nameAr: 'روب',
+    pluralAr: 'أرواب',
+    blurbAr:
+      'أرواب تخرج وألبسة أكاديمية تشمل أرواب أعضاء هيئة التدريس والدكتوراه.',
   },
 };
 
@@ -46,17 +63,31 @@ export interface Color {
   name: string;
   /** CSS hex color used for swatches (e.g. "#1F3B8B"). */
   hex: string;
+  /** Arabic display name. */
+  nameAr?: string;
 }
 
 export interface Product {
   /** Stable, unique URL slug (lowercase kebab-case recommended). */
   slug: string;
   name: string;
+  /** Arabic product name. */
+  nameAr?: string;
   category: Category;
-  /** Product type, e.g. "Faculty", "Doctoral", "Bachelor's". */
+  /**
+   * Product type. For stoles this is the fabric (e.g. "Crepe", "Satin",
+   * "Velvet"); for caps and robes it is the style (e.g. "Mortarboard",
+   * "Doctoral").
+   */
   type: string;
+  /** Arabic product type. */
+  typeAr?: string;
   shortDescription: string;
+  /** Arabic short description. */
+  shortDescriptionAr?: string;
   description?: string;
+  /** Arabic long description. */
+  descriptionAr?: string;
   /** Root-relative path to the main image under `public/`. */
   image: string;
   /** Optional additional gallery images. */
@@ -67,6 +98,8 @@ export interface Product {
   currency?: string;
   featured?: boolean;
   availabilityLabel?: string;
+  /** Arabic availability label. */
+  availabilityLabelAr?: string;
 }
 
 export interface ValidationError {

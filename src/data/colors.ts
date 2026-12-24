@@ -7,14 +7,14 @@ import type { Color } from './types.js';
  * These are SAMPLE colors. Replace with the actual colors the business offers.
  */
 export const colors: Color[] = [
-  { id: 'navy', name: 'Navy', hex: '#1B2A4A' },
-  { id: 'black', name: 'Black', hex: '#111111' },
-  { id: 'ivory', name: 'Ivory', hex: '#F5F1E6' },
-  { id: 'gold', name: 'Gold', hex: '#C9A227' },
-  { id: 'royal-blue', name: 'Royal Blue', hex: '#274690' },
-  { id: 'burgundy', name: 'Burgundy', hex: '#6E1F2E' },
-  { id: 'crimson', name: 'Crimson', hex: '#A32035' },
-  { id: 'forest', name: 'Forest Green', hex: '#2F4B2F' },
+  { id: 'navy', name: 'Navy', hex: '#1B2A4A', nameAr: 'كحلي' },
+  { id: 'black', name: 'Black', hex: '#111111', nameAr: 'أسود' },
+  { id: 'ivory', name: 'Ivory', hex: '#F5F1E6', nameAr: 'عاجي' },
+  { id: 'gold', name: 'Gold', hex: '#C9A227', nameAr: 'ذهبي' },
+  { id: 'royal-blue', name: 'Royal Blue', hex: '#274690', nameAr: 'أزرق ملكي' },
+  { id: 'burgundy', name: 'Burgundy', hex: '#6E1F2E', nameAr: 'عنّابي' },
+  { id: 'crimson', name: 'Crimson', hex: '#A32035', nameAr: 'قرمزي' },
+  { id: 'forest', name: 'Forest Green', hex: '#2F4B2F', nameAr: 'أخضر غابي' },
 ];
 
 const byId = new Map<string, Color>(colors.map((c) => [c.id, c]));

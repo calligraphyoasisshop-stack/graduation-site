@@ -10,9 +10,9 @@ import {
 
 describe('digitsOnly', () => {
   it('removes +, spaces, punctuation and letters', () => {
-    expect(digitsOnly('+967 70 000 0000')).toBe('967700000000');
+    expect(digitsOnly('+961 76 009 817')).toBe('96176009817');
     expect(digitsOnly('abc123def456')).toBe('123456');
-    expect(digitsOnly('967-700-000-0000')).toBe('9677000000000');
+    expect(digitsOnly('961-760-09-817')).toBe('96176009817');
     expect(digitsOnly(undefined)).toBe('');
     expect(digitsOnly(null)).toBe('');
     expect(digitsOnly('')).toBe('');
@@ -21,10 +21,10 @@ describe('digitsOnly', () => {
 
 describe('buildWhatsAppLink', () => {
   it('uses the configured number when no explicit number is given', () => {
-    // site.whatsapp in the sample config is '967700000000'.
+    // site.whatsapp in the sample config is '96176009817'.
     const link = buildWhatsAppLink({ message: 'Hello' });
     expect(link).not.toBeNull();
-    expect(link!.startsWith('https://wa.me/967700000000?')).toBe(true);
+    expect(link!.startsWith('https://wa.me/96176009817?')).toBe(true);
     expect(link).toContain('text=Hello');
   });
 
@@ -73,39 +73,39 @@ describe('buildWhatsAppLink', () => {
 
 describe('productMessage', () => {
   it('includes the product name', () => {
-    const msg = productMessage({ name: "Master's Gown" });
+    const msg = productMessage('Master\'s Gown', undefined, 'en');
     expect(msg).toContain("Master's Gown");
   });
 
   it('includes the selected color when supplied', () => {
-    const msg = productMessage({ name: 'Classic Mortarboard Cap' }, 'Navy');
+    const msg = productMessage('Classic Mortarboard Cap', 'Navy', 'en');
     expect(msg).toContain('Classic Mortarboard Cap');
-    expect(msg).toContain('(color: Navy)');
+    expect(msg).toContain('Color: Navy');
   });
 
   it('omits the color part when none is selected', () => {
-    const msg = productMessage({ name: 'Classic Mortarboard Cap' });
-    expect(msg).not.toContain('color:');
+    const msg = productMessage('Classic Mortarboard Cap', undefined, 'en');
+    expect(msg).not.toContain('Color:');
   });
 });
 
 describe('productWhatsAppLink', () => {
   it('builds a link that contains the product name', () => {
-    const link = productWhatsAppLink({ name: 'Doctoral Gown' });
+    const link = productWhatsAppLink({ name: 'Doctoral Gown', nameAr: undefined });
     expect(link).not.toBeNull();
     expect(new URL(link!).searchParams.get('text')).toContain('Doctoral Gown');
   });
 
   it('includes the selected color when given', () => {
-    const link = productWhatsAppLink({ name: 'Doctoral Gown' }, 'Burgundy');
+    const link = productWhatsAppLink({ name: 'Doctoral Gown', nameAr: undefined }, 'Burgundy', 'en');
     expect(link).not.toBeNull();
-    expect(link!.includes('Burgundy')).toBe(true);
+    expect(new URL(link!).searchParams.get('text')).toContain('Burgundy');
   });
 });
 
 describe('baseUrl', () => {
   it('returns the wa.me base URL for the configured number', () => {
-    expect(baseUrl()).toBe('https://wa.me/967700000000');
+    expect(baseUrl()).toBe('https://wa.me/96176009817');
   });
 
   it('excludes any text/query component', () => {

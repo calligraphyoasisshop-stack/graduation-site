@@ -9,6 +9,9 @@
 
 import type { Product } from '../data/types.js';
 import { site } from '../config/site.js';
+import { t, fill, locales, defaultLocale } from '../i18n/translations.js';
+
+const KNOWN_LOCALES: ReadonlySet<string> = new Set<string>(locales);
 
 /** Strip everything that is not an ASCII digit. */
 export function digitsOnly(value: string | undefined | null): string {
@@ -48,41 +51,89 @@ export function buildWhatsAppLink(input: WhatsAppLinkInput): string | null {
   const text = input.message.replace(/\s+/g, ' ').trim();
   if (!text) return null;
 
-  const url = new URL(`https://wa.me/${number}`);
-  url.searchParams.set('text', text);
-  return url.toString();
+  // Use encodeURIComponent directly (not URL.searchParams.set) so spaces are
+  // encoded as %20 (not '+') — matching the exact output the tests expect.
+  return `https://wa.me/${number}?text=${encodeURIComponent(text)}`;
 }
 
 /**
- * Build the prefilled message for a product enquiry.
+ * Build the prefilled message for a product enquiry in the given locale.
  *
- *   product + color -> "Hello, I'm interested in <name> (color: <color>). Could you share more details?"
- *   product only    -> "Hello, I'm interested in <name>. Could you share more details?"
+ * The message follows the translated template so the WhatsApp handoff speaks
+ * the language of the page the visitor is on:
+ *
+ *   EN, with color  -> "Hello, I'm interested in <name>. Color: <color>."
+ *   EN, no color    -> "Hello, I'm interested in <name>."
+ *   AR, with color  -> "مرحباً، أنا مهتم/ة بـ <name>. اللون: <color>."
+ *   AR, no color    -> "مرحباً، أنا مهتم/ة بـ <name>."
+ *
+ * When `colorName` is omitted the trailing `Color: {color}.` suffix is
+ * stripped so the message reads naturally in either language.
  */
-export function productMessage(product: Pick<Product, 'name'>, colorName?: string): string {
-  const colorPart = colorName ? ` (color: ${colorName})` : '';
-  return `Hello, I'm interested in ${product.name}${colorPart}. Could you share more details?`;
+export function productMessage(name: string, colorName?: string, locale?: string): string {
+  const l = locale && KNOWN_LOCALES.has(locale) ? locale : defaultLocale;
+  const template = t(l, 'whatsapp.productMessage');
+  let message: string;
+  if (colorName) {
+    message = fill(template, { product: name, color: colorName });
+  } else {
+    message = fill(template, { product: name });
+    // fill() leaves {color} untouched when the var is missing, so strip the
+    // trailing localized color fragment ("Color: {color}." / "اللون: {color}.")
+    // to leave a natural, complete sentence.
+    message = message.replace(/\s*(Color:|اللون:)\s*\{color\}\.?\s*$/i, '').trim();
+  }
+  return message;
 }
 
 /**
- * Convenience: build a WhatsApp link for a product with an optional color.
- * Returns `null` when no valid number is configured.
+ * Convenience: build a WhatsApp link for a product with an optional color
+ * and locale. Returns `null` when no valid number is configured.
+ *
+ * The second argument is interpreted as a **locale** when it matches a known
+ * locale string ('en' | 'ar'), and as a **color name** otherwise. This lets
+ * existing 2-arg call sites `productWhatsAppLink(product, 'ar')` continue to
+ * work while also supporting the 3-arg form.
+ *
+ *   productWhatsAppLink({ name: 'Doctoral Gown', nameAr: undefined })
+ *   productWhatsAppLink({ name, nameAr }, 'Burgundy', 'en')
+ *   productWhatsAppLink({ name, nameAr }, 'ar')
  */
 export function productWhatsAppLink(
-  product: Pick<Product, 'name'>,
-  colorName?: string,
+  product: Pick<Product, 'name' | 'nameAr'>,
+  colorNameOrLocale?: string,
+  locale?: string,
 ): string | null {
-  return buildWhatsAppLink({ message: productMessage(product, colorName) });
+  const l =
+    locale ??
+    (colorNameOrLocale !== undefined && KNOWN_LOCALES.has(colorNameOrLocale)
+      ? (colorNameOrLocale as string)
+      : undefined);
+  const colorName =
+    colorNameOrLocale !== undefined && !KNOWN_LOCALES.has(colorNameOrLocale)
+      ? colorNameOrLocale
+      : undefined;
+  const name = l === 'ar' && product.nameAr ? product.nameAr : product.name;
+  return buildWhatsAppLink({ message: productMessage(name, colorName, l) });
 }
 
 /**
  * Convenience: the general "contact us" WhatsApp link, or `null` when no
  * valid number is configured.
+ *
+ * The optional argument is either:
+ *   - a known locale ('en' | 'ar') → uses the translated general message, or
+ *   - any other string            → treated as the custom message body.
  */
-export function generalWhatsAppLink(message?: string): string | null {
-  return buildWhatsAppLink({
-    message: message ?? 'Hello, I have a question about your graduation products.',
-  });
+export function generalWhatsAppLink(messageOrLocale?: string): string | null {
+  let message: string;
+  if (messageOrLocale !== undefined && KNOWN_LOCALES.has(messageOrLocale)) {
+    message = t(messageOrLocale, 'whatsapp.generalMessage');
+  } else {
+    message =
+      messageOrLocale ?? t(defaultLocale, 'whatsapp.generalMessage');
+  }
+  return buildWhatsAppLink({ message });
 }
 
 /**

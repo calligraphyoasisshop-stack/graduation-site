@@ -25,6 +25,27 @@ export type {
 export { site, SITE_ORIGIN } from './config/site.js';
 export type { SiteConfig, SocialLink } from './config/site.js';
 export {
+  locales,
+  defaultLocale,
+  t,
+  fill,
+  productName,
+  productShortDescription,
+  productDescription,
+  productType,
+  productAvailability,
+  colorName,
+  categoryMetaFor,
+  localePath,
+  counterpartLocale,
+  localeAlternates,
+  localizedProduct,
+  localizedCategoryMeta,
+  productUrlFor,
+  categoriesForLocale,
+} from './i18n/index.js';
+export type { Locale, Translation, TranslationKey, LocaleAlternate } from './i18n/index.js';
+export {
   buildWhatsAppLink,
   digitsOnly,
   productMessage,
