@@ -1,5 +1,6 @@
 /// <reference types="astro/client" />
 import { defineConfig } from 'astro/config';
+import cloudflare from '@astrojs/cloudflare';
 
 // Static build for Cloudflare Pages.
 //
@@ -19,4 +20,8 @@ export default defineConfig({
       prefixDefaultLocale: true,
     },
   },
+  // Static rendering is preserved — only the deploy target changes.
+  // Cloudflare Workers serves prerendered assets, so i18n routing and
+  // `output: 'static'` behavior are unaffected.
+  adapter: cloudflare(),
 });
