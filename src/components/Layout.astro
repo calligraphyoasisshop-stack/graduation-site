@@ -13,12 +13,30 @@ interface Props {
 }
 
 const { meta, bodyClass } = Astro.props;
+const headHtml = head(meta);
 ---
 
 <!doctype html>
 <html lang="en">
+  <!--
+    The metadata block is injected with `<Fragment set:html={...} />`, the one
+    pattern verified to survive Astro 7's compiler and runtime:
+
+    - `{headHtml}` (plain string interpolation) is escaped to
+      `&lt;meta ...&gt;` visible text by the runtime's escapeHTML, regardless
+      of whether it's inside <head> or <body>.
+    - `set:html`/`dangerouslySetHtml` on the <head> element itself is silently
+      dropped by the Astro 7 compiler (verified via @astrojs/compiler-rs
+      transform: the attribute is removed and no children are rendered).
+    - `<Fragment set:html={...} />` inside <head> compiles to a component
+      render with `unescapeHTML`, so the tags come out raw and unescaped, with
+      no wrapper element in the output.
+
+    See tests/head.test.ts for the regression tests that keep this from
+    breaking again.
+  -->
   <head>
-    {head(meta)}
+    <Fragment set:html={headHtml} />
   </head>
   <body class={bodyClass ?? ''}>
     <a class="skip-link" href="#main">Skip to content</a>

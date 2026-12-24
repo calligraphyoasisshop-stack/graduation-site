@@ -7,6 +7,7 @@ import {
   assetPath,
   normalizeOrigin,
 } from '../src/utils/paths.js';
+import { site } from '../src/config/site.js';
 import {
   CATEGORIES,
   CATEGORY_META,
@@ -161,31 +162,30 @@ describe('validateProducts — negative cases', () => {
 describe('head helper', () => {
   it('builds an absolute URL from the configured origin', () => {
     expect(absoluteUrl('/')).toBe(
-      'https://graduation-collection.example.com/',
+      'https://yara-embroidery.example.com/',
     );
     expect(absoluteUrl('/products/faculty-stole')).toBe(
-      'https://graduation-collection.example.com/products/faculty-stole',
+      'https://yara-embroidery.example.com/products/faculty-stole',
     );
   });
 
-  it('renders a complete head block with title, description, and OG tags', () => {
+  it('resolves head tags with title, description, and OG tags', () => {
     const block = head({
       title: 'Test Title',
       description: 'Test description',
       path: '/test',
     });
     expect(block).toContain('<title>Test Title</title>');
-    expect(block).toContain('name="description"');
-    expect(block).toContain('Test description');
-    expect(block).toContain('og:title');
-    expect(block).toContain('og:description');
-    expect(block).toContain('rel="canonical"');
+    expect(block).toMatch(/<meta name="description" content="Test description"/i);
+    expect(block).toMatch(/property="og:title"/i);
+    expect(block).toMatch(/property="og:description"/i);
+    expect(block).toMatch(/<link\b[^>]*rel="canonical"/i);
   });
 
   it('falls back to the site default title and description when empty', () => {
     const block = head({ title: '', description: '', path: '/' });
-    expect(block).toContain('Graduation Collection');
-    expect(block).toContain('<title>');
+    expect(block).toContain(site.seo.title);
+    expect(block).toMatch(/<meta name="description" content="[^"]+"/i);
   });
 });
 

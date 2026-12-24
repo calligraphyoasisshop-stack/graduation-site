@@ -17,7 +17,7 @@ const year = new Date().getFullYear();
   <div class="container footer-grid">
     <!-- Brand -->
     <div class="footer-brand">
-      <span class="footer-logo" aria-hidden="true">GC</span>
+      <img src="/images/logo/logo.png" alt="" width="40" height="33" class="footer-logo-img" />
       <span class="footer-name">{site.name}</span>
       <span class="footer-tag muted">{site.tagline}</span>
     </div>
@@ -112,8 +112,8 @@ const year = new Date().getFullYear();
 
 <style>
   .site-footer {
-    background: var(--navy);
-    color: var(--ivory);
+    background: var(--wine);
+    color: var(--white);
     margin-top: auto;
   }
 
@@ -137,36 +137,29 @@ const year = new Date().getFullYear();
     gap: var(--space-2);
   }
 
-  .footer-logo {
-    display: grid;
-    place-items: center;
+  .footer-logo-img {
     width: 40px;
-    height: 40px;
-    border-radius: 10px;
-    background: rgba(255, 255, 255, 0.08);
-    color: var(--gold);
-    font-family: var(--font-serif);
-    font-weight: 700;
-    letter-spacing: 0.02em;
-    border: 2px solid var(--gold);
+    height: auto;
+    border-radius: 8px;
   }
 
   .footer-name {
     font-family: var(--font-serif);
     font-weight: 700;
     font-size: 1.05rem;
-    color: var(--ivory);
+    color: var(--white);
   }
 
   .footer-tag {
     font-size: 0.82rem;
+    color: var(--pink-soft);
   }
 
   .footer-heading {
     font-size: 0.85rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--gold);
+    color: var(--pink);
     margin-bottom: var(--space-3);
     font-family: var(--font-sans);
     font-weight: 700;
@@ -182,7 +175,7 @@ const year = new Date().getFullYear();
   }
 
   .footer-link {
-    color: var(--ivory-soft);
+    color: var(--pink-soft);
     font-size: 0.92rem;
     text-decoration: underline;
     text-underline-offset: 3px;
@@ -193,11 +186,11 @@ const year = new Date().getFullYear();
   .footer-link:hover,
   .footer-link:focus-visible {
     text-decoration-color: currentColor;
-    color: var(--gold-soft);
+    color: var(--white);
   }
 
   .footer-text {
-    color: var(--ivory-soft);
+    color: var(--pink-soft);
     font-size: 0.92rem;
   }
 
@@ -220,9 +213,17 @@ const year = new Date().getFullYear();
 
   .footer-sample {
     font-size: 0.78rem;
+    color: var(--pink-soft);
   }
 
   .footer-copy {
     font-size: 0.78rem;
+    color: var(--pink-soft);
+  }
+
+  @media (max-width: 480px) {
+    .footer-logo-img {
+      width: 32px;
+    }
   }
 </style>

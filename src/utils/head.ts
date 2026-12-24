@@ -1,13 +1,18 @@
 // ---------------------------------------------------------------------------
-// Central <head> renderer.
+// Central <head> HTML block.
 //
-// Every page renders its SEO metadata through this helper so title/description/
-// Open Graph stay consistent and DRY. Pages pass a `PageMeta` and get back a
-// complete, valid <head> block with:
-//   - charset + viewport
-//   - <title> and meta description
-//   - canonical + Open Graph + Twitter card (absolute URLs via SITE_ORIGIN)
-//   - theme color + favicon
+// Every page renders its SEO metadata through this helper so title/
+// description/Open Graph stay consistent and DRY.
+//
+// IMPORTANT: `head()` returns an HTML *string* of tags. It is NOT safe to
+// interpolate it directly into an Astro template as `{head(meta)}` — Astro
+// escapes every string expression at runtime (escapeHTML), which would render
+// the whole block as visible `&lt;meta ...&gt;` text. It is also NOT safe to
+// put it on the <head> element itself via `set:html`/`dangerouslySetHtml`,
+// because Astro 7's compiler silently drops those attributes on <head> and
+// renders nothing. The one verified working pattern is to wrap it in
+// `<Fragment set:html={...} />` inside <head> in Layout.astro. See the bug
+// history and regression tests in tests/head.test.ts.
 //
 // Internal links are never emitted here; only absolute SEO URLs are.
 // ---------------------------------------------------------------------------
@@ -33,7 +38,13 @@ export function absoluteUrl(path: string): string | null {
 }
 
 /**
- * Render the <head> block for a page.
+ * Resolve a page's metadata into a block of raw HTML head tags (charset,
+ * viewport, title, description, theme-color, favicon, canonical, Open Graph
+ * and Twitter cards).
+ *
+ * Must be injected into <head> via `<Fragment set:html={...} />` — see the
+ * file-header note for why direct interpolation or set:html on <head> don't
+ * work.
  *
  * @param meta  Page metadata (title, description, canonical path).
  */
@@ -42,25 +53,27 @@ export function head(meta: PageMeta): string {
   const description = meta.description || site.seo.description;
   const url = absoluteUrl(meta.path);
 
-  const og: string[] = [
-    `    <meta property="og:type" content="website" />`,
-    `    <meta property="og:site_name" content="${site.name}" />`,
-    `    <meta property="og:title" content="${title}" />`,
-    `    <meta property="og:description" content="${description}" />`,
-    `    <meta name="twitter:card" content="summary" />`,
+  const tags: string[] = [
+    `<meta charset="utf-8" />`,
+    `<meta name="viewport" content="width=device-width, initial-scale=1" />`,
+    `<title>${title}</title>`,
+    `<meta name="description" content="${description}" />`,
+    `<meta name="theme-color" content="#801835" />`,
+    `<link rel="icon" href="/favicon.svg" type="image/svg+xml" />`,
   ];
-  if (url) og.unshift(`    <meta property="og:url" content="${url}" />`);
+  if (url) {
+    tags.push(`<link rel="canonical" href="${url}" />`);
+  }
+  if (url) {
+    tags.push(`<meta property="og:url" content="${url}" />`);
+  }
+  tags.push(
+    `<meta property="og:type" content="website" />`,
+    `<meta property="og:site_name" content="${site.name}" />`,
+    `<meta property="og:title" content="${title}" />`,
+    `<meta property="og:description" content="${description}" />`,
+    `<meta name="twitter:card" content="summary" />`,
+  );
 
-  const lines = [
-    '  <meta charset="utf-8" />',
-    '  <meta name="viewport" content="width=device-width, initial-scale=1" />',
-    `  <title>${title}</title>`,
-    `  <meta name="description" content="${description}" />`,
-    '  <meta name="theme-color" content="#1B2A4A" />',
-    '  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />',
-  ];
-  if (url) lines.push(`  <link rel="canonical" href="${url}" />`);
-  lines.push(...og);
-
-  return lines.join('\n');
+  return tags.join('\n');
 }

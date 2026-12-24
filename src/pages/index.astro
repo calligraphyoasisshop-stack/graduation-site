@@ -105,11 +105,7 @@ const whatsapp = generalWhatsAppLink();
 
 <style>
   .hero {
-    background: linear-gradient(
-      160deg,
-      var(--ivory-soft) 0%,
-      color-mix(in srgb, var(--gold) 6%, var(--ivory-soft)) 100%
-    );
+    background: var(--surface);
     border-bottom: 1px solid var(--line);
     padding-block: clamp(3rem, 8vw, 5rem);
   }
@@ -149,7 +145,7 @@ const whatsapp = generalWhatsAppLink();
     flex-direction: column;
     gap: var(--space-2);
     padding: var(--space-5);
-    background: var(--ivory-soft);
+    background: var(--surface-soft);
     border: 1px solid var(--line);
     border-radius: var(--radius-lg);
     transition: box-shadow 0.15s ease, transform 0.15s ease, border-color 0.15s ease;
@@ -160,7 +156,7 @@ const whatsapp = generalWhatsAppLink();
   .category-tile:focus-visible {
     box-shadow: var(--shadow);
     transform: translateY(-2px);
-    border-color: var(--gold-soft);
+    border-color: var(--mauve-soft);
     color: inherit;
   }
 
@@ -168,7 +164,7 @@ const whatsapp = generalWhatsAppLink();
     font-family: var(--font-serif);
     font-size: 1.25rem;
     font-weight: 700;
-    color: var(--navy);
+    color: var(--wine);
   }
 
   .category-tile-blurb {
@@ -200,8 +196,8 @@ const whatsapp = generalWhatsAppLink();
   }
 
   .cta-section {
-    background: var(--navy);
-    color: var(--ivory);
+    background: var(--wine);
+    color: var(--white);
   }
 
   .cta-inner {
@@ -213,11 +209,11 @@ const whatsapp = generalWhatsAppLink();
   }
 
   .cta-inner h2 {
-    color: var(--ivory);
+    color: var(--white);
   }
 
   .cta-inner .lead {
-    color: color-mix(in srgb, var(--ivory) 70%, transparent);
+    color: var(--pink-soft);
     margin-inline: auto;
   }
 
@@ -231,7 +227,7 @@ const whatsapp = generalWhatsAppLink();
   .cta-note {
     background: rgba(255, 255, 255, 0.08);
     border-color: rgba(255, 255, 255, 0.15);
-    color: color-mix(in srgb, var(--ivory) 65%, transparent);
+    color: var(--pink-soft);
     max-width: 55ch;
   }
 </style>
