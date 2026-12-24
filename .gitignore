@@ -1,6 +1,18 @@
 node_modules/
 dist/
 .astro/
+# Local Cloudflare `cf` build state and Build Output — CI runs `astro build`
+# (which regenerates `.cloudflare/output/`) before `cf deploy`, so nothing
+# under `.cloudflare/` is committed.
+.cloudflare/
 .DS_Store
 *.log
 opencode.jsonc
+
+.wrangler/
+worker-configuration.d.ts
+
+.dev.vars*
+!.dev.vars.example
+.env*
+!.env.example

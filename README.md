@@ -163,23 +163,38 @@ npm test          # 57 tests across 4 files
 
 ---
 
-## Deployment — Cloudflare Pages
+## Deployment — Cloudflare Workers
 
-The build is fully static and maps cleanly to Cloudflare Pages:
+The site is fully static. It is built with the `@astrojs/cloudflare` adapter
+(v15), which produces a **Cloudflare Build Output** (`.cloudflare/output/`)
+that the `cf` CLI deploys directly to Cloudflare Workers.
 
-| Setting         | Value             |
-| --------------- | ----------------- |
-| Build command   | `npm run build`   |
-| Output directory| `dist`            |
+> **Note:** `@astrojs/cloudflare` v15 dropped `wrangler` in favor of the new
+> `cf` CLI, and removed Cloudflare Pages support. The deploy command is now
+> `cf deploy` (not `wrangler deploy`). No `wrangler.jsonc` is required.
+
+| Setting        | Value                 |
+| -------------- | --------------------- |
+| Build command  | `npm run build`       |
+| Deploy command | `npm run deploy`      |
+| Output         | `.cloudflare/output/` |
 
 1. Push this repository to GitHub.
-2. In the Cloudflare dashboard → **Workers & Pages** → **Create application** → **Pages**.
+2. In the Cloudflare dashboard → **Workers & Pages** → **Create application** → **Workers**.
 3. Connect the repository.
 4. Set:
    - **Build command:** `npm run build`
-   - **Build output directory:** `dist`
+   - **Deploy command:** `npm run deploy` (or `npx cf deploy`)
    - **Node version:** ≥ 20 (or the latest LTS)
 5. Deploy.
+
+Or deploy locally after a build:
+
+```bash
+npm run deploy        # = astro build && cf deploy
+# or, if the build output already exists:
+npx cf deploy
+```
 
 > **Sub-path deploys.** If you deploy under a sub-path (e.g. `https://example.com/graduation/`), internal links are currently root-relative (`/shop/stoles`, `/products/velvet-stole`). For a sub-path you would need to make those links path-aware. For a root-domain deploy (the typical case) the current setup works as-is.
 

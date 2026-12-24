@@ -21,7 +21,12 @@ export default defineConfig({
     },
   },
   // Static rendering is preserved — only the deploy target changes.
-  // Cloudflare Workers serves prerendered assets, so i18n routing and
-  // `output: 'static'` behavior are unaffected.
+  // Cloudflare Workers serves the prerendered assets (Build Output in
+  // `.cloudflare/output/`), so i18n routing and `output: 'static'` behavior
+  // are unaffected.
+  //
+  // `@astrojs/cloudflare` v15 dropped `wrangler` in favor of the new `cf`
+  // CLI. Deploy with `npm run deploy` (runs `astro build && cf deploy`),
+  // or `npx cf deploy` after building. No `wrangler.jsonc` is required.
   adapter: cloudflare(),
 });
