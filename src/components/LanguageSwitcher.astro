@@ -1,0 +1,89 @@
+---
+import { t, localePath, counterpartLocale, locales } from '../i18n/index.js';
+
+interface Props {
+  /** Current page locale ('en' | 'ar'). */
+  locale?: string;
+  /**
+   * When true (e.g. on a 404 page), both links point at the localized
+   * homepage instead of trying to preserve an unknown path.
+   */
+  fallbackHome?: boolean;
+}
+
+const { locale = Astro.currentLocale ?? 'en', fallbackHome = false } = Astro.props;
+const target = counterpartLocale(locale);
+void target;
+
+const currentPath = Astro.url.pathname || '/';
+const is404 = fallbackHome || /^\/(?:(?:en|ar)\/)?404\/?$/.test(currentPath);
+const basePath = is404 ? '/' : currentPath;
+
+const LABELS: Record<string, string> = {
+  en: 'EN',
+  ar: 'العربية',
+};
+---
+
+<div class="lang-switcher" role="group" aria-label={t(locale, 'switcher.label')}>
+  {
+    locales.map((l) => {
+      const active = l === locale;
+      const langName = t(locale, l === 'en' ? 'switcher.en' : 'switcher.ar');
+      return (
+        <a
+          href={localePath(basePath, l)}
+          hreflang={l}
+          lang={l}
+          dir={l === 'ar' ? 'rtl' : 'ltr'}
+          class:list={['lang-link', { 'is-active': active }]}
+          aria-current={active ? 'page' : undefined}
+          data-lang-switch={l}
+          title={langName}
+          aria-label={langName}
+        >
+          {LABELS[l]}
+        </a>
+      );
+    })
+  }
+</div>
+
+<style>
+  .lang-switcher {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 2px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface-soft);
+    flex: 0 0 auto;
+  }
+
+  .lang-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 32px;
+    padding: 0.25rem 0.55rem;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    color: var(--wine);
+  }
+
+  .lang-link:hover,
+  .lang-link:focus-visible {
+    background: color-mix(in srgb, var(--wine) 8%, transparent);
+    color: var(--wine);
+  }
+
+  .lang-link.is-active {
+    background: var(--wine);
+    color: var(--white);
+  }
+</style>

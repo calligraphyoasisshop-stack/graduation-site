@@ -14,9 +14,13 @@ export {
 } from './data/products.js';
 export { products } from './data/products.js';
 export { colors, getColor, colorsForProduct } from './data/colors.js';
-export { CATEGORIES, CATEGORY_META } from './data/types.js';
+export { CATEGORIES, CATEGORY_META, CAP_SUBCATEGORIES, CAP_SUBCATEGORY_META } from './data/types.js';
+export { STOLE_TYPES } from './data/stoleTypes.js';
+export type { StoleType } from './data/stoleTypes.js';
 export type {
   Category,
+  CapSubcategory,
+  CatalogueCategory,
   CategoryMeta,
   Color,
   Product,
@@ -43,6 +47,10 @@ export {
   localizedCategoryMeta,
   productUrlFor,
   categoriesForLocale,
+  capSubcategoriesForLocale,
+  pathLocale,
+  cookieLocale,
+  localeRedirectTarget,
 } from './i18n/index.js';
 export type { Locale, Translation, TranslationKey, LocaleAlternate } from './i18n/index.js';
 export {

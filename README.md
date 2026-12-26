@@ -126,23 +126,10 @@ Run `npm run check` and `npm test` after editing — the validators will surface
 
 ### Regenerating `sitemap.xml` and `robots.txt`
 
-These live in `public/` and are copied verbatim into `dist/`. If you change `SITE_ORIGIN` or add/remove products, regenerate them via the `buildSitemapXml` / `buildRobotsTxt` helpers in `src/utils/sitemap.ts`:
-
-```ts
-import { buildSitemapXml, buildRobotsTxt } from './src/utils/sitemap.js';
-import { SITE_ORIGIN } from './src/config/site.js';
-
-const entries = [
-  { loc: '/', priority: '1.0' },
-  { loc: '/shop/stoles', priority: '0.8' },
-  // … add remaining categories and products
-];
-
-console.log(buildSitemapXml(SITE_ORIGIN, entries));
-console.log(buildRobotsTxt(SITE_ORIGIN));
-```
-
-Write the output to `public/sitemap.xml` and `public/robots.txt`.
+`public/sitemap.xml` and `public/robots.txt` are regenerated automatically from
+the live catalogue on every `npm run build` (and `npm run dev`) by the
+`src/integrations/generate-sitemap.ts` Astro integration. Just rebuild after
+changing `SITE_ORIGIN` or adding/removing products.
 
 ---
 

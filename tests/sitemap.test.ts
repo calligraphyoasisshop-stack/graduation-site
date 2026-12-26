@@ -34,6 +34,25 @@ describe('buildSitemapXml', () => {
     const xml = buildSitemapXml('https://example.com', [{ loc: 'x' }]);
     expect(xml).toContain('<loc>https://example.com/x</loc>');
   });
+
+  it('emits xhtml:link alternates and the xhtml namespace for bilingual entries', () => {
+    const xml = buildSitemapXml('https://example.com', [
+      {
+        loc: '/en/shop/stoles/',
+        alternates: [
+          { hreflang: 'en', href: 'https://example.com/en/shop/stoles/' },
+          { hreflang: 'ar', href: 'https://example.com/ar/shop/stoles/' },
+        ],
+      },
+    ]);
+    expect(xml).toContain('xmlns:xhtml="http://www.w3.org/1999/xhtml"');
+    expect(xml).toContain(
+      '<xhtml:link rel="alternate" hreflang="en" href="https://example.com/en/shop/stoles/" />',
+    );
+    expect(xml).toContain(
+      '<xhtml:link rel="alternate" hreflang="ar" href="https://example.com/ar/shop/stoles/" />',
+    );
+  });
 });
 
 describe('buildRobotsTxt', () => {

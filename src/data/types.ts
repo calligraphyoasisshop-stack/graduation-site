@@ -5,8 +5,18 @@
 export const CATEGORIES = ['stoles', 'caps', 'robes'] as const;
 export type Category = (typeof CATEGORIES)[number];
 
+/**
+ * Cap sub-categories, grouped under the single top-level `caps` category.
+ * Derived from the `cap-<subcategory>-<color>.jpeg` naming convention.
+ */
+export const CAP_SUBCATEGORIES = ['cap-velvet', 'cap-crepe'] as const;
+export type CapSubcategory = (typeof CAP_SUBCATEGORIES)[number];
+
+/** Any catalogue category slug (top-level or cap sub-category). */
+export type CatalogueCategory = Category | CapSubcategory;
+
 export interface CategoryMeta {
-  slug: Category;
+  slug: CatalogueCategory;
   /** Display name, singular (used in copy such as "Browse stoles"). */
   name: string;
   /** Display name, plural (used as the catalogue heading). */
@@ -28,10 +38,10 @@ export const CATEGORY_META: Record<Category, CategoryMeta> = {
     plural: 'Stoles',
     blurb:
       'Graduation stoles and sashes in crepe, satin and velvet, ready for custom embroidery.',
-    nameAr: 'ستول',
-    pluralAr: 'ستولات',
+    nameAr: 'شال',
+    pluralAr: 'شالات',
     blurbAr:
-      'ستولات تخرج من القماش الكريب والساتان والمخمل، جاهزة للتطريز حسب الطلب.',
+      'شالات تخرج من القماش الكريب والساتان والمخمل، جاهزة للتطريز حسب الطلب.',
   },
   caps: {
     slug: 'caps',
@@ -52,7 +62,31 @@ export const CATEGORY_META: Record<Category, CategoryMeta> = {
     nameAr: 'روب',
     pluralAr: 'أرواب',
     blurbAr:
-      'أرواب تخرج وألبسة أكاديمية تشمل أرواب أعضاء هيئة التدريس والدكتوراه.',
+      'أرواب تخرج الدكتوراه.',
+  },
+};
+
+/** Metas for the two sub-categories shown under the `caps` category. */
+export const CAP_SUBCATEGORY_META: Record<CapSubcategory, CategoryMeta> = {
+  'cap-crepe': {
+    slug: 'cap-crepe',
+    name: 'Crepe Cap',
+    plural: 'Crepe Caps',
+    blurb:
+      'Graduation mortarboard caps in matte crepe, ready for custom embroidery.',
+    nameAr: 'قبعة كريب',
+    pluralAr: 'قبّعات الكريب',
+    blurbAr: 'قبّعات تخرج من القماش الكريب المطفي، جاهزة للتطريز حسب الطلب.',
+  },
+  'cap-velvet': {
+    slug: 'cap-velvet',
+    name: 'Velvet Cap',
+    plural: 'Velvet Caps',
+    blurb:
+      'Graduation mortarboard caps in soft velvet with a rich, light-catching pile.',
+    nameAr: 'قبعة مخمل',
+    pluralAr: 'قبّعات المخمل',
+    blurbAr: 'قبّعات تخرج من المخمل الناعم بلمسة فاخرة تعكس الضوء.',
   },
 };
 
@@ -74,6 +108,11 @@ export interface Product {
   /** Arabic product name. */
   nameAr?: string;
   category: Category;
+  /**
+   * Optional sub-category. Cap products use `cap-crepe` or `cap-velvet` so
+   * they appear grouped under the single top-level `caps` category.
+   */
+  subcategory?: CapSubcategory;
   /**
    * Product type. For stoles this is the fabric (e.g. "Crepe", "Satin",
    * "Velvet"); for caps and robes it is the style (e.g. "Mortarboard",

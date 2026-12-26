@@ -45,12 +45,30 @@ const DIST = path.resolve(
   '..',
   'dist',
 );
+const CF_ASSETS = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  '..',
+  '.cloudflare',
+  'output',
+  'v1',
+  'workers',
+  'default',
+  'assets',
+);
+const BUILD_ROOTS = [DIST, CF_ASSETS];
 
-/** Read a built HTML file from dist/, or return null if it is missing. */
+/** True when a built HTML file exists in either output location. */
+function builtExists(relativePath: string): boolean {
+  return BUILD_ROOTS.some((root) => existsSync(path.join(root, relativePath)));
+}
+
+/** Read a built HTML file from the build output, or null if missing. */
 function readBuilt(relativePath: string): string | null {
-  const file = path.join(DIST, relativePath);
-  if (!existsSync(file)) return null;
-  return readFileSync(file, 'utf8');
+  for (const root of BUILD_ROOTS) {
+    const file = path.join(root, relativePath);
+    if (existsSync(file)) return readFileSync(file, 'utf8');
+  }
+  return null;
 }
 
 /**
@@ -120,7 +138,7 @@ describe('head() helper — HTML block contract', () => {
 
   it('keeps the absolute canonical URL built from the configured origin', () => {
     const url = absoluteUrl('/en/test', 'en');
-    expect(url).toBe('https://yara-embroidery.example.com/en/test');
+    expect(url).toBe('https://yaraembroidery.com/en/test');
     if (url === null) throw new Error('absoluteUrl should not be null in this test');
     expect(sample).toMatch(new RegExp(`rel="canonical" href="${url.replace(/[/\\^$*+?.()|[\]{}]/g, '\\$&')}"`, 'i'));
     // No relative canonical URL should leak in.
@@ -141,7 +159,7 @@ describe('Built site — document structure (when dist/ is present)', () => {
     'en/404.html',
     'ar/404.html',
     ...CATEGORIES.flatMap((c) => [`en/shop/${c}/index.html`, `ar/shop/${c}/index.html`]),
-  ].filter((rel) => existsSync(path.join(DIST, rel)));
+  ].filter((rel) => builtExists(rel));
 
   // Skip the whole suite when there is no build to inspect (e.g. fresh clone
   // before `astro build`).

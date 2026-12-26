@@ -1,48 +1,66 @@
 ---
 import type { Product } from '../data/types.js';
-import { CATEGORY_META } from '../data/types.js';
 import { colorsForProduct } from '../data/colors.js';
 import { productWhatsAppLink, externalLinkAttrs } from '../utils/whatsapp.js';
+import {
+  t,
+  fill,
+  localePath,
+  localizedProduct,
+  localizedCategoryMeta,
+  colorName,
+} from '../i18n/index.js';
 
 interface Props {
   product: Product;
+  /** Locale of the current page ('en' | 'ar'). */
+  locale?: string;
 }
 
-const { product } = Astro.props;
+const { product, locale: localeProp } = Astro.props;
+const locale = localeProp ?? Astro.currentLocale ?? 'en';
+const localized = localizedProduct(product, locale);
 const colors = colorsForProduct(product.colorIds);
-const whatsapp = productWhatsAppLink(product);
-const category = CATEGORY_META[product.category];
+const whatsapp = productWhatsAppLink(product, locale);
+const category = localizedCategoryMeta(product.subcategory ?? product.category, locale);
 ---
 
 <article class="product-card">
-  <a href={`/products/${product.slug}`} class="product-card-link" aria-label={`View ${product.name}`}>
+  <a
+    href={localePath(`/products/${product.slug}`, locale)}
+    class="product-card-link"
+    aria-label={fill(t(locale, 'product.view'), { name: localized.name })}
+  >
     <div class="product-card-media">
       <img
         src={product.image}
-        alt={`${product.name} — sample image`}
-        width="800"
-        height="600"
+        alt={fill(t(locale, 'product.imageAlt'), { name: localized.name })}
+        width="1200"
+        height="1600"
         loading="lazy"
         decoding="async"
       />
     </div>
     <div class="product-card-body">
-      <span class="badge product-card-category">{category.plural}</span>
-      <h3 class="product-card-name">{product.name}</h3>
-      <p class="product-card-desc muted">{product.shortDescription}</p>
+      <span class="badge product-card-category">{category?.plural ?? product.category}</span>
+      <h3 class="product-card-name" dir="auto">{localized.name}</h3>
+      <p class="product-card-desc muted" dir="auto">{localized.shortDescription}</p>
       {colors.length > 0 && (
-        <div class="product-card-swatches" aria-label="Available colors">
-          {colors.map((c) => (
-            <span
-              class="swatch"
-              style={`background:${c.hex};`}
-              title={c.name}
-              aria-label={c.name}
-              role="img"
-            >
-              <span class="sr-only">{c.name}</span>
-            </span>
-          ))}
+        <div class="product-card-swatches" aria-label={t(locale, 'product.colorsAria')}>
+          {colors.map((c) => {
+            const label = colorName(c, locale);
+            return (
+              <span
+                class="swatch"
+                style={`background:${c.hex};`}
+                title={label}
+                aria-label={label}
+                role="img"
+              >
+                <span class="sr-only">{label}</span>
+              </span>
+            );
+          })}
         </div>
       )}
     </div>
@@ -51,11 +69,10 @@ const category = CATEGORY_META[product.category];
     <div class="product-card-cta">
       <a
         href={whatsapp}
-        target="_blank"
         {...externalLinkAttrs()}
         class="btn btn-whatsapp btn-sm"
       >
-        Enquire on WhatsApp
+        {t(locale, 'buttons.enquire')}
       </a>
     </div>
   )}
@@ -91,15 +108,16 @@ const category = CATEGORY_META[product.category];
   }
 
   .product-card-media {
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 3 / 4;
     overflow: hidden;
     background: var(--white);
   }
 
+  /* The 3:4 frame shows the whole 3:4 product photo without cropping. */
   .product-card-media img {
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
   }
 
   .product-card-body {

@@ -11,10 +11,20 @@
 
 import { normalizeOrigin } from './paths.js';
 
+/** An xhtml:link alternate for a sitemap URL. */
+export interface SitemapAlternate {
+  /** Language code, e.g. "en" or "ar". */
+  hreflang: string;
+  /** Absolute URL of the alternate language version. */
+  href: string;
+}
+
 /** A single URL to include in the sitemap. */
 export interface SitemapEntry {
   /** Root-relative path (leading slash). */
   loc: string;
+  /** Optional hreflang alternates for this page. */
+  alternates?: SitemapAlternate[];
   /** Optional ISO-8601 lastmod hint. */
   lastmod?: string;
   /** Optional change frequency hint (informational). */
@@ -32,6 +42,9 @@ export function buildSitemapXml(origin: string, entries: SitemapEntry[]): string
   const normalized = normalizeOrigin(origin);
   if (!normalized) return '';
 
+  const hasAlternates = entries.some(
+    (e) => e.alternates !== undefined && e.alternates.length > 0,
+  );
   const urls = entries
     .map((e) => {
       const clean = e.loc.startsWith('/') ? e.loc : `/${e.loc}`;
@@ -39,6 +52,10 @@ export function buildSitemapXml(origin: string, entries: SitemapEntry[]): string
       const lines = [
         '  <url>',
         `    <loc>${loc}</loc>`,
+        ...(e.alternates ?? []).map(
+          (a) =>
+            `    <xhtml:link rel="alternate" hreflang="${a.hreflang}" href="${a.href}" />`,
+        ),
         ...(e.lastmod ? [`    <lastmod>${e.lastmod}</lastmod>`] : []),
         ...(e.changefreq ? [`    <changefreq>${e.changefreq}</changefreq>`] : []),
         ...(e.priority !== undefined ? [`    <priority>${e.priority.toFixed(1)}</priority>`] : []),
@@ -48,9 +65,13 @@ export function buildSitemapXml(origin: string, entries: SitemapEntry[]): string
     })
     .join('\n');
 
+  const urlsetOpen = hasAlternates
+    ? '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">'
+    : '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
+
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
-    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    urlsetOpen,
     urls,
     '</urlset>',
     '',

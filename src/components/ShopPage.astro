@@ -1,0 +1,242 @@
+---
+import Layout from './Layout.astro';
+import ProductCard from './ProductCard.astro';
+import { site } from '../config/site.js';
+import { products, byCategory, assertValidProducts } from '../data/products.js';
+import {
+  CAP_SUBCATEGORIES,
+  CAP_SUBCATEGORY_META,
+  CATEGORY_META,
+  type Category,
+} from '../data/types.js';
+import { generalWhatsAppLink, externalLinkAttrs } from '../utils/whatsapp.js';
+import { t, fill, localePath, localizedCategoryMeta } from '../i18n/index.js';
+
+interface Props {
+  category: Category;
+  locale?: string;
+}
+
+const { category, locale: localeProp } = Astro.props;
+const locale = localeProp ?? Astro.currentLocale ?? 'en';
+
+assertValidProducts(products);
+
+const baseMeta = CATEGORY_META[category];
+const localized = localizedCategoryMeta(category, locale) ?? {
+  slug: category,
+  name: baseMeta.name,
+  plural: baseMeta.plural,
+  blurb: baseMeta.blurb,
+};
+const localizedAr = localizedCategoryMeta(category, 'ar') ?? localized;
+const items = byCategory(products, category);
+const whatsapp = generalWhatsAppLink(locale);
+
+// Caps are a single top-level category; Velvet Caps and Crepe Caps appear as
+// grouped sub-sections beneath it. Product rows come straight from the
+// `cap-<subcategory>-<color>.jpeg` images.
+const isCaps = category === 'caps';
+const subcategoryGroups = isCaps
+  ? CAP_SUBCATEGORIES.map((sub) => {
+      const meta = localizedCategoryMeta(sub, locale) ?? {
+        slug: sub,
+        name: CAP_SUBCATEGORY_META[sub].name,
+        plural: CAP_SUBCATEGORY_META[sub].plural,
+        blurb: CAP_SUBCATEGORY_META[sub].blurb,
+      };
+      return {
+        slug: sub,
+        meta,
+        items: items.filter((p) => p.subcategory === sub),
+      };
+    }).filter((group) => group.items.length > 0)
+  : [];
+const hasSubcategories = subcategoryGroups.length > 0;
+const directItems = isCaps ? items.filter((p) => !p.subcategory) : items;
+
+const pageMeta = {
+  title: `${baseMeta.plural} — ${site.name}`,
+  description: baseMeta.blurb,
+  titleAr: `${localizedAr.plural} — ${t('ar', 'site.name')}`,
+  descriptionAr: baseMeta.blurbAr ?? baseMeta.blurb,
+  path: `/shop/${category}`,
+  locale,
+};
+
+const ctaPlural = locale === 'en' ? localized.plural.toLowerCase() : localized.plural;
+---
+
+<Layout meta={pageMeta} locale={locale} bodyClass="page-shop">
+  <section class="section" aria-labelledby="shop-heading">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label={t(locale, 'nav.breadcrumb')}>
+        <a href={localePath('/', locale)}>{t(locale, 'shop.breadcrumbHome')}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{localized.plural}</span>
+      </nav>
+
+      <p class="eyebrow">{t(locale, 'shop.eyebrow')}</p>
+      <h1 id="shop-heading">{localized.plural}</h1>
+      <p class="lead shop-blurb">{localized.blurb}</p>
+      <p class="shop-count muted">
+        {fill(t(locale, 'home.stylesCount'), { count: String(items.length) })}
+      </p>
+
+      {hasSubcategories && (
+        <nav class="cap-subnav" aria-label={t(locale, 'shop.capStylesAria')}>
+          {subcategoryGroups.map((group) => (
+            <a href={`#${group.slug}`} class="cap-subnav-link">
+              {group.meta.plural}
+            </a>
+          ))}
+        </nav>
+      )}
+
+      {directItems.length > 0 && (
+        <div class="product-grid">
+          {directItems.map((p) => (
+            <ProductCard product={p} locale={locale} />
+          ))}
+        </div>
+      )}
+
+      {subcategoryGroups.map((group) => (
+        <section
+          class="cap-group"
+          aria-labelledby={`heading-${group.slug}`}
+          id={group.slug}
+        >
+          <div class="cap-group-header">
+            <h2 id={`heading-${group.slug}`} class="section-heading">
+              {group.meta.plural}
+            </h2>
+            <p class="muted">{group.meta.blurb}</p>
+          </div>
+          <div class="product-grid">
+            {group.items.map((p) => (
+              <ProductCard product={p} locale={locale} />
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+  </section>
+
+  {whatsapp && (
+    <section class="section shop-cta" aria-labelledby="shop-cta-heading">
+      <div class="container center">
+        <h2 id="shop-cta-heading" class="section-heading">
+          {fill(t(locale, 'shop.questions'), { plural: ctaPlural })}
+        </h2>
+        <p class="lead center-lead">
+          {t(locale, 'shop.ctaBody')}
+        </p>
+        <a
+          href={whatsapp}
+          {...externalLinkAttrs()}
+          class="btn btn-whatsapp"
+        >
+          {t(locale, 'home.whatsappCta')}
+        </a>
+      </div>
+    </section>
+  )}
+</Layout>
+
+<style>
+  .breadcrumbs {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: 0.88rem;
+    margin-bottom: var(--space-5);
+    color: var(--muted);
+  }
+
+  .breadcrumbs a {
+    color: var(--wine);
+  }
+
+  .shop-blurb {
+    margin-bottom: var(--space-3);
+  }
+
+  .shop-count {
+    font-size: 0.88rem;
+    margin-bottom: var(--space-5);
+  }
+
+  .cap-subnav {
+    display: flex;
+    gap: var(--space-2);
+    margin-bottom: var(--space-5);
+  }
+
+  .cap-subnav-link {
+    padding: 0.45rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--surface);
+  }
+
+  .cap-subnav-link:hover {
+    border-color: var(--wine);
+    color: var(--wine);
+  }
+
+  .cap-subnav-link.is-active {
+    background: var(--wine);
+    border-color: var(--wine);
+    color: #fff;
+  }
+
+  .product-grid + .cap-group,
+  .cap-group + .cap-group {
+    margin-top: var(--space-7);
+  }
+
+  .cap-group-header {
+    margin-bottom: var(--space-4);
+  }
+
+  .cap-group-header .section-heading {
+    margin-bottom: var(--space-2);
+  }
+
+  .cap-group-header p {
+    font-size: 0.92rem;
+    max-width: 60ch;
+  }
+
+  .product-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-4);
+  }
+
+  @media (min-width: 480px) {
+    .product-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 900px) {
+    .product-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .shop-cta {
+    background: var(--surface-soft);
+    border-top: 1px solid var(--line);
+  }
+
+  .center-lead {
+    margin-inline: auto;
+    margin-bottom: var(--space-4);
+  }
+</style>

@@ -2,8 +2,17 @@
 import { site } from '../config/site.js';
 import { isConfiguredSocial, socialName } from '../utils/social.js';
 import { generalWhatsAppLink, externalLinkAttrs } from '../utils/whatsapp.js';
+import { t, fill, localePath, localizedCategoryMeta } from '../i18n/index.js';
+import { CATEGORIES } from '../data/types.js';
 
-const whatsappLink = generalWhatsAppLink();
+interface Props {
+  locale?: string;
+}
+
+const { locale: localeProp } = Astro.props;
+const locale = localeProp ?? Astro.currentLocale ?? 'en';
+
+const whatsappLink = generalWhatsAppLink(locale);
 const instagram = isConfiguredSocial(site.instagram)
   ? { url: site.instagram!.url!, name: socialName(site.instagram) }
   : null;
@@ -11,6 +20,10 @@ const facebook = isConfiguredSocial(site.facebook)
   ? { url: site.facebook!.url!, name: socialName(site.facebook) }
   : null;
 const year = new Date().getFullYear();
+const categories = CATEGORIES.map((c) => {
+  const meta = localizedCategoryMeta(c, locale);
+  return { slug: c, plural: meta?.plural ?? c };
+});
 ---
 
 <footer class="site-footer">
@@ -18,29 +31,28 @@ const year = new Date().getFullYear();
     <!-- Brand -->
     <div class="footer-brand">
       <img src="/images/logo/logo.png" alt="" width="40" height="33" class="footer-logo-img" />
-      <span class="footer-name">{site.name}</span>
-      <span class="footer-tag muted">{site.tagline}</span>
+      <span class="footer-name">{t(locale, 'site.name')}</span>
+      <span class="footer-tag muted">{t(locale, 'site.tagline')}</span>
     </div>
 
     <!-- Contact -->
     <div class="footer-col">
-      <h3 class="footer-heading">Contact</h3>
+      <h3 class="footer-heading">{t(locale, 'footer.contact')}</h3>
       <ul class="footer-list">
         {whatsappLink && (
           <li>
             <a
               href={whatsappLink}
-              target="_blank"
               {...externalLinkAttrs()}
               class="footer-link"
             >
-              WhatsApp
+              {t(locale, 'footer.whatsapp')}
             </a>
           </li>
         )}
         {site.email && (
           <li>
-            <a href={`mailto:${site.email}`} class="footer-link">{site.email}</a>
+            <a href={`mailto:${site.email}`} class="footer-link" dir="ltr">{site.email}</a>
           </li>
         )}
         {site.location && (
@@ -50,7 +62,7 @@ const year = new Date().getFullYear();
         )}
         {!whatsappLink && !site.email && !site.location && (
           <li>
-            <span class="footer-text muted">Contact details coming soon.</span>
+            <span class="footer-text muted">{t(locale, 'footer.contactSoon')}</span>
           </li>
         )}
       </ul>
@@ -58,15 +70,15 @@ const year = new Date().getFullYear();
 
     <!-- Social -->
     <div class="footer-col">
-      <h3 class="footer-heading">Follow</h3>
+      <h3 class="footer-heading">{t(locale, 'footer.follow')}</h3>
       <ul class="footer-list">
         {instagram && (
           <li>
             <a
               href={instagram.url}
-              target="_blank"
               {...externalLinkAttrs()}
               class="footer-link"
+              dir="ltr"
             >
               {instagram.name}
             </a>
@@ -76,9 +88,9 @@ const year = new Date().getFullYear();
           <li>
             <a
               href={facebook.url}
-              target="_blank"
               {...externalLinkAttrs()}
               class="footer-link"
+              dir="ltr"
             >
               {facebook.name}
             </a>
@@ -86,7 +98,7 @@ const year = new Date().getFullYear();
         )}
         {!instagram && !facebook && (
           <li>
-            <span class="footer-text muted">Social profiles coming soon.</span>
+            <span class="footer-text muted">{t(locale, 'footer.socialSoon')}</span>
           </li>
         )}
       </ul>
@@ -94,19 +106,29 @@ const year = new Date().getFullYear();
 
     <!-- Categories -->
     <div class="footer-col">
-      <h3 class="footer-heading">Browse</h3>
+      <h3 class="footer-heading">{t(locale, 'footer.browse')}</h3>
       <ul class="footer-list">
-        <li><a href="/" class="footer-link">Home</a></li>
-        <li><a href="/shop/stoles" class="footer-link">Stoles</a></li>
-        <li><a href="/shop/caps" class="footer-link">Caps</a></li>
-        <li><a href="/shop/robes" class="footer-link">Robes</a></li>
+        <li>
+          <a href={localePath('/', locale)} class="footer-link">{t(locale, 'footer.home')}</a>
+        </li>
+        {categories.map((c) => (
+          <li>
+            <a href={localePath(`/shop/${c.slug}`, locale)} class="footer-link">
+              {c.plural}
+            </a>
+          </li>
+        ))}
       </ul>
     </div>
   </div>
 
   <div class="container footer-bottom">
-    <p class="footer-sample muted">{site.sampleContentNote}</p>
-    <p class="footer-copy muted">© {year} {site.name}. All rights reserved.</p>
+    <p class="footer-copy muted">
+      {fill(t(locale, 'footer.copyright'), {
+        year: String(year),
+        name: t(locale, 'site.name'),
+      })}
+    </p>
   </div>
 </footer>
 
@@ -160,9 +182,13 @@ const year = new Date().getFullYear();
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--pink);
-    margin-bottom: var(--space-3);
+    margin-block-end: var(--space-3);
     font-family: var(--font-sans);
     font-weight: 700;
+  }
+
+  :global([dir='rtl']) .footer-heading {
+    letter-spacing: 0;
   }
 
   .footer-list {

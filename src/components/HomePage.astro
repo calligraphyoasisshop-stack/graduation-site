@@ -1,0 +1,262 @@
+---
+import Layout from './Layout.astro';
+import ProductCard from './ProductCard.astro';
+import StoleTypesCatalogue from './StoleTypesCatalogue.astro';
+import { products, featuredOf, assertValidProducts } from '../data/products.js';
+import { CATEGORIES } from '../data/types.js';
+import { generalWhatsAppLink, externalLinkAttrs } from '../utils/whatsapp.js';
+import { t, fill, localePath, localizedCategoryMeta } from '../i18n/index.js';
+
+interface Props {
+  locale?: string;
+}
+
+const { locale: localeProp } = Astro.props;
+const locale = localeProp ?? Astro.currentLocale ?? 'en';
+
+assertValidProducts(products);
+const featured = featuredOf(products);
+const whatsapp = generalWhatsAppLink(locale);
+const meta = {
+  title: t('en', 'seo.homeTitle'),
+  description: t('en', 'seo.homeDescription'),
+  titleAr: t('ar', 'seo.homeTitle'),
+  descriptionAr: t('ar', 'seo.homeDescription'),
+  path: '/',
+  locale,
+};
+---
+
+<Layout meta={meta} locale={locale}>
+  <!-- Hero -->
+  <section class="hero" aria-labelledby="hero-heading">
+    <div class="container">
+      <p class="eyebrow">{t(locale, 'home.eyebrow')}</p>
+      <h1 id="hero-heading">{t(locale, 'site.name')}</h1>
+      <p class="lead">{t(locale, 'site.description')}</p>
+      <div class="hero-actions">
+        <a href={localePath('/shop/stoles', locale)} class="btn btn-primary">
+          {t(locale, 'home.cta')}
+        </a>
+        {whatsapp && (
+          <a
+            href={whatsapp}
+            {...externalLinkAttrs()}
+            class="btn btn-whatsapp"
+          >
+            {t(locale, 'home.whatsappCta')}
+          </a>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <!-- Stole types catalogue -->
+  <StoleTypesCatalogue
+    locale={locale}
+    heading={t(locale, 'home.stoleTypes')}
+    subtitle={t(locale, 'home.stoleTypesSub')}
+  />
+
+  <!-- Categories -->
+  <section class="section" aria-labelledby="categories-heading">
+    <div class="container">
+      <h2 id="categories-heading" class="section-heading">
+        {t(locale, 'home.shopByCategory')}
+      </h2>
+      <div class="category-grid">
+        {CATEGORIES.map((c) => {
+          const meta = localizedCategoryMeta(c, locale);
+          const count = products.filter((p) => p.category === c).length;
+          return (
+            <a href={localePath(`/shop/${c}`, locale)} class="category-tile">
+              <span class="category-tile-name">{meta?.plural ?? c}</span>
+              <span class="category-tile-blurb muted">{meta?.blurb ?? ''}</span>
+              <span class="category-tile-count badge">
+                {fill(t(locale, 'home.stylesCount'), { count: String(count) })}
+              </span>
+            </a>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <!-- Featured products -->
+  <section class="section" aria-labelledby="featured-heading">
+    <div class="container">
+      <h2 id="featured-heading" class="section-heading">
+        {t(locale, 'home.featured')}
+      </h2>
+      <div class="product-grid">
+        {featured.map((p) => (
+          <ProductCard product={p} locale={locale} />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA + sample note -->
+  <section class="section cta-section" aria-labelledby="cta-heading">
+    <div class="container cta-inner">
+      <h2 id="cta-heading">{t(locale, 'home.ready')}</h2>
+      <p class="lead">{t(locale, 'home.readyBody')}</p>
+      <div class="cta-actions">
+        <a href={localePath('/shop/stoles', locale)} class="btn btn-primary">
+          {t(locale, 'buttons.viewAll')}
+        </a>
+        {whatsapp && (
+          <a
+            href={whatsapp}
+            {...externalLinkAttrs()}
+            class="btn btn-ghost"
+          >
+            {t(locale, 'home.contact')}
+          </a>
+        )}
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .hero {
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    padding-block: clamp(3rem, 8vw, 5rem);
+  }
+
+  .hero h1 {
+    margin-bottom: var(--space-3);
+  }
+
+  .hero .lead {
+    margin-bottom: var(--space-5);
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  .section-heading {
+    margin-bottom: var(--space-5);
+  }
+
+  .category-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-4);
+  }
+
+  @media (min-width: 640px) {
+    .category-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .category-tile {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-5);
+    background: var(--surface-soft);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    transition: box-shadow 0.15s ease, transform 0.15s ease, border-color 0.15s ease;
+    color: inherit;
+  }
+
+  .category-tile:hover,
+  .category-tile:focus-visible {
+    box-shadow: var(--shadow);
+    transform: translateY(-2px);
+    border-color: var(--mauve-soft);
+    color: inherit;
+  }
+
+  .category-tile-name {
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--wine);
+  }
+
+  .category-tile-blurb {
+    font-size: 0.88rem;
+    line-height: 1.45;
+    flex: 1;
+  }
+
+  .category-tile-count {
+    align-self: flex-start;
+  }
+
+  .product-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-4);
+  }
+
+  @media (min-width: 480px) {
+    .product-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 900px) {
+    .product-grid {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  .cta-section {
+    background: var(--wine);
+    color: var(--white);
+  }
+
+  .cta-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: var(--space-4);
+  }
+
+  .cta-inner h2 {
+    color: var(--white);
+  }
+
+  .cta-inner .lead {
+    color: var(--pink-soft);
+    margin-inline: auto;
+  }
+
+  /* The global .btn-ghost uses wine text, which is invisible on the
+     wine CTA background until hover. Override it for this dark section. */
+  .cta-section .btn-ghost {
+    color: var(--white);
+    border-color: var(--pink-soft);
+  }
+
+  .cta-section .btn-ghost:hover,
+  .cta-section .btn-ghost:focus-visible {
+    background: var(--pink-soft);
+    color: var(--wine);
+  }
+
+  .cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    justify-content: center;
+  }
+
+  .cta-note {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.15);
+    color: var(--pink-soft);
+    max-width: 55ch;
+  }
+</style>

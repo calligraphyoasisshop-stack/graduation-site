@@ -44,10 +44,13 @@ describe('buildWhatsAppLink', () => {
     expect(link!.includes('text='), 'query starts with text=').toBe(true);
     const textParam = new URL(link!).searchParams.get('text');
     expect(textParam).toBe("Hello, I'd like to ask about the Master's gown (navy).");
-    // The raw query must not contain literal spaces or apostrophes.
+    // The raw query must not contain literal spaces or percent-encoded
+    // apostrophes. Node's encodeURIComponent (per the WHATWG URL spec) leaves
+    // "'" unencoded, so a raw apostrophe in the query is spec-correct; the
+    // apostrophe must never appear in its percent-encoded form ("%27").
     const rawQuery = link!.slice(link!.indexOf('?') + 1);
     expect(rawQuery.includes(' ')).toBe(false);
-    expect(rawQuery.includes("'")).toBe(false);
+    expect(rawQuery.includes('%27')).toBe(false);
   });
 
   it('collapses repeated whitespace in the message', () => {

@@ -1,6 +1,7 @@
 /// <reference types="astro/client" />
 import { defineConfig } from 'astro/config';
 import cloudflare from '@astrojs/cloudflare';
+import generateSitemap from './src/integrations/generate-sitemap.js';
 
 // Static build for Cloudflare Pages.
 //
@@ -29,4 +30,5 @@ export default defineConfig({
   // CLI. Deploy with `npm run deploy` (runs `astro build && cf deploy`),
   // or `npx cf deploy` after building. No `wrangler.jsonc` is required.
   adapter: cloudflare(),
+  integrations: [generateSitemap()],
 });

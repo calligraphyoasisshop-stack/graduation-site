@@ -4,20 +4,26 @@ import Footer from './Footer.astro';
 import '../styles/global.css';
 import { head } from '../utils/head.js';
 import type { PageMeta } from '../utils/head.js';
+import { t } from '../i18n/index.js';
 
 interface Props {
   /** Page metadata for the <head> block. */
   meta: PageMeta;
   /** Optional class for the <body>. */
   bodyClass?: string;
+  /** Locale of the page ('en' | 'ar'). Defaults to the route locale. */
+  locale?: string;
 }
 
-const { meta, bodyClass } = Astro.props;
-const headHtml = head(meta);
+const { meta, bodyClass, locale: localeProp } = Astro.props;
+const locale = localeProp ?? Astro.currentLocale ?? 'en';
+const dir = locale === 'ar' ? 'rtl' : 'ltr';
+const headHtml = head({ ...meta, locale: meta.locale ?? locale });
+const skipLabel = t(locale, 'a11y.skip');
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={locale} dir={dir}>
   <!--
     The metadata block is injected with `<Fragment set:html={...} />`, the one
     pattern verified to survive Astro 7's compiler and runtime:
@@ -37,13 +43,50 @@ const headHtml = head(meta);
   -->
   <head>
     <Fragment set:html={headHtml} />
+    <script is:inline>
+      (function () {
+        var LOCALE_RE = /^\/(en|ar)(\/|$)/;
+        var COOKIE_RE = /(?:^|;\s*)lang=(en|ar)(?:;|$)/;
+        function readPref() {
+          var m = document.cookie.match(COOKIE_RE);
+          return m ? m[1] : null;
+        }
+        function writePref(l) {
+          document.cookie = 'lang=' + l + '; path=/; max-age=31536000; SameSite=Lax';
+        }
+        var path = location.pathname || '/';
+        var m = LOCALE_RE.exec(path);
+        var loc = m ? m[1] : null;
+        if (loc) {
+          writePref(loc);
+        } else {
+          var pref = readPref();
+          var rest = path === '/' ? '/' : path;
+          if (pref === 'ar') {
+            location.replace('/ar' + rest);
+          } else if (pref === 'en' && path !== '/') {
+            location.replace('/en' + rest);
+          }
+        }
+        document.addEventListener('click', function (e) {
+          var target = e.target;
+          while (target && target !== document) {
+            if (target.getAttribute && target.getAttribute('data-lang-switch')) {
+              writePref(target.getAttribute('data-lang-switch'));
+              break;
+            }
+            target = target.parentNode;
+          }
+        });
+      })();
+    </script>
   </head>
   <body class={bodyClass ?? ''}>
-    <a class="skip-link" href="#main">Skip to content</a>
-    <Header />
+    <a class="skip-link" href="#main">{skipLabel}</a>
+    <Header locale={locale} />
     <main id="main" class="site-main">
       <slot />
     </main>
-    <Footer />
+    <Footer locale={locale} />
   </body>
 </html>

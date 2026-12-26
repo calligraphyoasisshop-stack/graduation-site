@@ -9,6 +9,8 @@ import {
 } from '../src/utils/paths.js';
 import { site } from '../src/config/site.js';
 import {
+  CAP_SUBCATEGORIES,
+  CAP_SUBCATEGORY_META,
   CATEGORIES,
   CATEGORY_META,
   colors,
@@ -58,6 +60,12 @@ describe('CATEGORIES / CATEGORY_META', () => {
     expect(CATEGORIES).toEqual(['stoles', 'caps', 'robes']);
   });
 
+  it('keeps cap sub-categories nested under caps, not top-level', () => {
+    expect(CAP_SUBCATEGORIES).toEqual(['cap-velvet', 'cap-crepe']);
+    expect(CATEGORIES as readonly string[]).not.toContain('cap-crepe');
+    expect(CATEGORIES as readonly string[]).not.toContain('cap-velvet');
+  });
+
   it('has meta for every category', () => {
     for (const c of CATEGORIES) {
       expect(CATEGORY_META[c]).toBeDefined();
@@ -65,6 +73,15 @@ describe('CATEGORIES / CATEGORY_META', () => {
       expect(CATEGORY_META[c].name.length).toBeGreaterThan(0);
       expect(CATEGORY_META[c].plural.length).toBeGreaterThan(0);
       expect(CATEGORY_META[c].blurb.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('has meta for every cap sub-category', () => {
+    for (const c of CAP_SUBCATEGORIES) {
+      expect(CAP_SUBCATEGORY_META[c]).toBeDefined();
+      expect(CAP_SUBCATEGORY_META[c].slug).toBe(c);
+      expect(CAP_SUBCATEGORY_META[c].plural.length).toBeGreaterThan(0);
+      expect(CAP_SUBCATEGORY_META[c].blurbAr).toBeTruthy();
     }
   });
 });
@@ -94,9 +111,9 @@ describe('colors', () => {
 });
 
 describe('product data (sample catalogue)', () => {
-  it('is non-empty and covers all three categories', () => {
+  it('is non-empty and covers the stoles, caps, and robes categories', () => {
     expect(products.length).toBeGreaterThan(0);
-    for (const c of CATEGORIES) {
+    for (const c of ['stoles', 'caps', 'robes'] as const) {
       expect(byCategory(products, c).length).toBeGreaterThan(0);
     }
   });
@@ -115,6 +132,9 @@ describe('product data (sample catalogue)', () => {
     const caps = byCategory(products, 'caps');
     expect(caps.length).toBeGreaterThanOrEqual(2);
     for (const p of caps) expect(p.category).toBe('caps');
+    // Cap sub-category products are grouped under the single caps category.
+    expect(caps.some((p) => p.subcategory === 'cap-crepe')).toBe(true);
+    expect(caps.some((p) => p.subcategory === 'cap-velvet')).toBe(true);
   });
 });
 
@@ -161,10 +181,10 @@ describe('validateProducts — negative cases', () => {
 
 describe('head helper', () => {
   it('builds an absolute URL from the configured origin (locale-prefixed)', () => {
-    expect(absoluteUrl('/', 'en')).toBe('https://yara-embroidery.example.com/en/');
-    expect(absoluteUrl('/', 'ar')).toBe('https://yara-embroidery.example.com/ar/');
+    expect(absoluteUrl('/', 'en')).toBe('https://yaraembroidery.com/en/');
+    expect(absoluteUrl('/', 'ar')).toBe('https://yaraembroidery.com/ar/');
     expect(absoluteUrl('/products/velvet-stole', 'en')).toBe(
-      'https://yara-embroidery.example.com/en/products/velvet-stole',
+      'https://yaraembroidery.com/en/products/velvet-stole',
     );
   });
 

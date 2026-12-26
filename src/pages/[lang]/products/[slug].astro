@@ -1,0 +1,22 @@
+---
+import ProductPage from '../../../components/ProductPage.astro';
+import { products, assertValidProducts } from '../../../data/products.js';
+import type { Product } from '../../../data/types.js';
+import { locales } from '../../../i18n/index.js';
+
+assertValidProducts(products);
+
+export function getStaticPaths() {
+  return locales.flatMap((lang) =>
+    products.map((product) => ({
+      params: { lang, slug: product.slug },
+      props: { product },
+    })),
+  );
+}
+
+const { lang } = Astro.params as { lang: string };
+const { product } = Astro.props as { product: Product };
+---
+
+<ProductPage product={product} locale={lang} />

@@ -1,5 +1,6 @@
 ---
 import type { Color } from '../data/types.js';
+import { t, colorName } from '../i18n/index.js';
 
 interface Props {
   colors: Color[];
@@ -17,21 +18,32 @@ interface Props {
    * The name of the product, used to build the aria-label for the radio group.
    */
   productName?: string;
+  /** Locale of the current page ('en' | 'ar'). */
+  locale?: string;
 }
 
-const { colors, selectedColorId, defaultColorId, productName } = Astro.props;
+const {
+  colors,
+  selectedColorId,
+  defaultColorId,
+  productName,
+  locale: localeProp,
+} = Astro.props;
+const locale = localeProp ?? Astro.currentLocale ?? 'en';
 const selected = selectedColorId ?? defaultColorId;
+const groupAria = `${productName ? `${productName} — ` : ''}${t(locale, 'colors.ariaLabel')}`;
 ---
 
 {
   colors.length > 0 && (
-    <fieldset class="color-picker" role="radiogroup" aria-label={`${productName ?? 'Product'} — choose a color`}>
+    <fieldset class="color-picker" role="radiogroup" aria-label={groupAria}>
       <legend class="color-picker-legend">
-        Select a color <span class="muted color-picker-hint">(optional)</span>
+        {t(locale, 'colors.legend')}
       </legend>
       <div class="color-picker-options">
         {colors.map((c) => {
           const checked = selected === c.id;
+          const label = colorName(c, locale);
           return (
             <label class="color-option" data-selected={checked ? 'true' : undefined}>
               <input
@@ -40,7 +52,7 @@ const selected = selectedColorId ?? defaultColorId;
                 value={c.id}
                 checked={checked}
                 class="color-radio"
-                aria-label={c.name}
+                aria-label={label}
               />
               <span
                 class="color-swatch"
@@ -48,7 +60,7 @@ const selected = selectedColorId ?? defaultColorId;
                 aria-hidden="true"
               >
               </span>
-              <span class="color-name">{c.name}</span>
+              <span class="color-name" dir="auto">{label}</span>
             </label>
           );
         })}

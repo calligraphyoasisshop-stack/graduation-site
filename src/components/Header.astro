@@ -1,27 +1,48 @@
 ---
-import { site } from '../config/site.js';
-import { CATEGORIES, CATEGORY_META } from '../data/types.js';
+import { t, localePath, localizedCategoryMeta } from '../i18n/index.js';
+import { CATEGORIES } from '../data/types.js';
 import { generalWhatsAppLink, externalLinkAttrs } from '../utils/whatsapp.js';
+import LanguageSwitcher from './LanguageSwitcher.astro';
+
+interface Props {
+  locale?: string;
+}
+
+const { locale: localeProp } = Astro.props;
+const locale = localeProp ?? Astro.currentLocale ?? 'en';
 
 /**
- * Sticky site header with the brand, primary category nav, and a WhatsApp CTA.
- * The mobile menu is pure CSS (checkbox) — no JS required.
+ * Sticky site header with the brand, language switcher, primary category nav,
+ * and a WhatsApp CTA. The mobile menu is pure CSS (checkbox) — no JS required.
  */
-const waLink = generalWhatsAppLink();
+const waLink = generalWhatsAppLink(locale);
 const waAttrs = externalLinkAttrs();
+
+const normalize = (p: string) => (p.length > 1 ? p.replace(/\/+$/, '') : p);
+const current = normalize(Astro.url.pathname || '/');
+const hrefFor = (path: string) => localePath(path, locale);
+const isActive = (path: string) =>
+  current === normalize(hrefFor(path)) ||
+  (path === '/' && locale === 'en' && current === '/');
 ---
 
 <header class="site-header">
   <div class="container header-inner">
-    <a class="brand" href="/" aria-label={`${site.name} — home`}>
+    <a
+      class="brand"
+      href={hrefFor('/')}
+      aria-label={`${t(locale, 'site.name')} — ${t(locale, 'nav.home')}`}
+    >
       <img src="/images/logo/logo.png" alt="" width="40" height="33" class="brand-logo" />
       <span class="brand-text">
-        <span class="brand-name">{site.name}</span>
-        <span class="brand-tag">{site.tagline}</span>
+        <span class="brand-name">{t(locale, 'site.name')}</span>
+        <span class="brand-tag">{t(locale, 'site.tagline')}</span>
       </span>
     </a>
 
-    <nav class="site-nav" aria-label="Primary">
+    <nav class="site-nav" aria-label={t(locale, 'nav.primary')}>
+      <LanguageSwitcher locale={locale} />
+
       <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-hidden="true" />
       <label for="nav-toggle" class="nav-burger" aria-hidden="true">
         <span></span><span></span><span></span>
@@ -29,18 +50,29 @@ const waAttrs = externalLinkAttrs();
 
       <ul class="nav-list" id="primary-menu">
         <li>
-          <a href="/" class="nav-link" aria-current={Astro.url.pathname === '/' ? 'page' : undefined}>
-            Home
+          <a
+            href={hrefFor('/')}
+            class="nav-link"
+            aria-current={isActive('/') ? 'page' : undefined}
+          >
+            {t(locale, 'nav.home')}
           </a>
         </li>
         {
-          CATEGORIES.map((c) => (
-            <li>
-              <a href={`/shop/${c}`} class="nav-link" aria-current={Astro.url.pathname === `/shop/${c}` ? 'page' : undefined}>
-                {CATEGORY_META[c].plural}
-              </a>
-            </li>
-          ))
+          CATEGORIES.map((c) => {
+            const meta = localizedCategoryMeta(c, locale);
+            return (
+              <li>
+                <a
+                  href={hrefFor(`/shop/${c}`)}
+                  class="nav-link"
+                  aria-current={isActive(`/shop/${c}`) ? 'page' : undefined}
+                >
+                  {meta?.plural ?? c}
+                </a>
+              </li>
+            );
+          })
         }
         {
           waLink && (
@@ -50,7 +82,7 @@ const waAttrs = externalLinkAttrs();
                 class="nav-link nav-link-cta"
                 {...waAttrs}
               >
-                WhatsApp
+                {t(locale, 'footer.whatsapp')}
               </a>
             </li>
           )
@@ -109,6 +141,9 @@ const waAttrs = externalLinkAttrs();
   /* Mobile-first nav: hamburger menu */
   .site-nav {
     position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
   }
   .nav-toggle {
     position: absolute;
@@ -133,7 +168,7 @@ const waAttrs = externalLinkAttrs();
   .nav-list {
     position: absolute;
     top: calc(100% + 10px);
-    right: 0;
+    inset-inline-end: 0;
     min-width: 220px;
     margin: 0;
     padding: var(--space-2);

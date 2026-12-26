@@ -7,8 +7,20 @@
 // raw key so bugs are visible instead of silently blank.
 // ---------------------------------------------------------------------------
 
-import type { Category, CategoryMeta, Color, Product } from '../data/types.js';
-import { CATEGORIES, CATEGORY_META } from '../data/types.js';
+import type {
+  CapSubcategory,
+  CatalogueCategory,
+  Category,
+  CategoryMeta,
+  Color,
+  Product,
+} from '../data/types.js';
+import {
+  CAP_SUBCATEGORIES,
+  CAP_SUBCATEGORY_META,
+  CATEGORIES,
+  CATEGORY_META,
+} from '../data/types.js';
 import { SITE_ORIGIN } from '../config/site.js';
 
 export const locales = ['en', 'ar'] as const;
@@ -18,6 +30,8 @@ export const defaultLocale: Locale = 'en';
 export type TranslationKey =
   | 'nav.home'
   | 'nav.shop'
+  | 'nav.primary'
+  | 'nav.breadcrumb'
   | 'buttons.enquire'
   | 'buttons.learnMore'
   | 'buttons.viewAll'
@@ -29,20 +43,34 @@ export type TranslationKey =
   | 'footer.rights'
   | 'footer.sampleNote'
   | 'footer.whatsapp'
+  | 'footer.contactSoon'
+  | 'footer.socialSoon'
+  | 'footer.copyright'
   | 'notFound.title'
+  | 'notFound.metaTitle'
   | 'notFound.body'
+  | 'notFound.lead'
+  | 'notFound.browse'
   | 'notFound.backHome'
   | 'switcher.label'
   | 'switcher.name'
+  | 'switcher.en'
+  | 'switcher.ar'
+  | 'a11y.skip'
   | 'colors.legend'
   | 'colors.ariaLabel'
   | 'product.view'
   | 'product.colorsAria'
+  | 'product.imageAlt'
+  | 'product.galleryAria'
+  | 'product.sample'
   | 'home.eyebrow'
   | 'home.heading'
   | 'home.cta'
   | 'home.whatsappCta'
   | 'home.shopByCategory'
+  | 'home.stoleTypes'
+  | 'home.stoleTypesSub'
   | 'home.featured'
   | 'home.ready'
   | 'home.readyBody'
@@ -50,6 +78,10 @@ export type TranslationKey =
   | 'home.stylesCount'
   | 'shop.breadcrumbHome'
   | 'shop.breadcrumbShop'
+  | 'shop.eyebrow'
+  | 'shop.capStylesAria'
+  | 'shop.questions'
+  | 'shop.ctaBody'
   | 'productPage.breadcrumbHome'
   | 'productPage.breadcrumbShop'
   | 'productPage.type'
@@ -58,6 +90,9 @@ export type TranslationKey =
   | 'productPage.more'
   | 'site.name'
   | 'site.tagline'
+  | 'site.description'
+  | 'seo.homeTitle'
+  | 'seo.homeDescription'
   | 'whatsapp.productMessage'
   | 'whatsapp.generalMessage';
 
@@ -66,6 +101,8 @@ export type Translation = Record<TranslationKey, string>;
 const en: Translation = {
   'nav.home': 'Home',
   'nav.shop': 'Shop',
+  'nav.primary': 'Primary',
+  'nav.breadcrumb': 'Breadcrumb',
   'buttons.enquire': 'Enquire on WhatsApp',
   'buttons.learnMore': 'Learn more',
   'buttons.viewAll': 'View all products',
@@ -77,20 +114,36 @@ const en: Translation = {
   'footer.rights': 'All rights reserved',
   'footer.sampleNote': 'Sample content — contact us to replace with real photos and prices.',
   'footer.whatsapp': 'WhatsApp',
+  'footer.contactSoon': 'Contact details coming soon.',
+  'footer.socialSoon': 'Social profiles coming soon.',
+  'footer.copyright': '© {year} {name}. All rights reserved.',
   'notFound.title': 'This page could not be found',
+  'notFound.metaTitle': 'Page not found',
   'notFound.body': 'The link may be broken, or the page may have moved.',
+  'notFound.lead':
+    'The link may be broken, or the page may have been moved. Try one of the collections below.',
+  'notFound.browse': 'Browse the shop',
   'notFound.backHome': 'Back to home',
   'switcher.label': 'Language',
   'switcher.name': 'Switch language',
+  'switcher.en': 'English',
+  'switcher.ar': 'Arabic',
+  'a11y.skip': 'Skip to content',
   'colors.legend': 'Select a color (optional)',
   'colors.ariaLabel': 'choose a color',
   'product.view': 'View {name}',
   'product.colorsAria': 'Available colors',
+  'product.imageAlt': '{name} — sample image',
+  'product.galleryAria': 'View {name} image {index} of {total}',
+  'product.sample': 'Sample',
   'home.eyebrow': 'Graduation Collection',
   'home.heading': 'Graduation Collection',
   'home.cta': 'Browse the catalogue',
   'home.whatsappCta': 'Ask on WhatsApp',
   'home.shopByCategory': 'Shop by category',
+  'home.stoleTypes': 'Stole types',
+  'home.stoleTypesSub':
+    'Five cut shapes to choose from — each one shown in full so you can compare them side by side.',
   'home.featured': 'Featured styles',
   'home.ready': 'Ready to find the right fit?',
   'home.readyBody': 'Tell us your school, colors and timeline and we will match the right stole, cap or robe.',
@@ -98,6 +151,10 @@ const en: Translation = {
   'home.stylesCount': '{count} styles',
   'shop.breadcrumbHome': 'Home',
   'shop.breadcrumbShop': 'Shop',
+  'shop.eyebrow': 'Category',
+  'shop.capStylesAria': 'Cap styles',
+  'shop.questions': 'Questions about {plural}?',
+  'shop.ctaBody': "Send us a message and we'll help you find the right one.",
   'productPage.breadcrumbHome': 'Home',
   'productPage.breadcrumbShop': 'Shop',
   'productPage.type': 'Type:',
@@ -106,6 +163,11 @@ const en: Translation = {
   'productPage.more': 'More {plural}',
   'site.name': "Yara's Embroidery",
   'site.tagline': 'Custom stoles, caps and robes, stitched with care.',
+  'site.description':
+    "Yara's Embroidery — custom embroidery, monograms, and stitched designs on fabric. Browse our work and reach out on WhatsApp to enquire.",
+  'seo.homeTitle': "Yara's Embroidery — Custom Embroidery & Stitch Work",
+  'seo.homeDescription':
+    "Browse Yara's Embroidery work — custom embroidery, monograms, and stitched designs. View available colors and send an enquiry on WhatsApp.",
   'whatsapp.productMessage': "Hello, I'm interested in {product}. Color: {color}.",
   'whatsapp.generalMessage': 'Hello, I have a question about graduation stoles, caps or robes.',
 };
@@ -113,6 +175,8 @@ const en: Translation = {
 const ar: Translation = {
   'nav.home': 'الرئيسية',
   'nav.shop': 'المتجر',
+  'nav.primary': 'الرئيسي',
+  'nav.breadcrumb': 'مسار التنقّل',
   'buttons.enquire': 'استفسر عبر واتساب',
   'buttons.learnMore': 'اعرف المزيد',
   'buttons.viewAll': 'عرض كل المنتجات',
@@ -122,39 +186,64 @@ const ar: Translation = {
   'footer.browse': 'تصفّح',
   'footer.home': 'الرئيسية',
   'footer.rights': 'جميع الحقوق محفوظة',
-  'footer.sampleNote': 'محتوى عيّنة — تواصل معنا لاستبداله بصور وأسعار حقيقية.',
+  'footer.sampleNote': '',
   'footer.whatsapp': 'واتساب',
+  'footer.contactSoon': 'بيانات التواصل قريبًا.',
+  'footer.socialSoon': 'حسابات التواصل قريبًا.',
+  'footer.copyright': '© {year} {name}. جميع الحقوق محفوظة.',
   'notFound.title': 'لم يتم العثور على هذه الصفحة',
+  'notFound.metaTitle': 'الصفحة غير موجودة',
   'notFound.body': 'ربما يكون الرابط مكسورًا أو أن الصفحة قد تم نقلها.',
+  'notFound.lead':
+    'قد يكون الرابط مكسورًا أو أن الصفحة قد تم نقلها. جرّب إحدى المجموعات أدناه.',
+  'notFound.browse': 'تصفّح المتجر',
   'notFound.backHome': 'العودة للرئيسية',
   'switcher.label': 'اللغة',
   'switcher.name': 'تغيير اللغة',
+  'switcher.en': 'الإنجليزية',
+  'switcher.ar': 'العربية',
+  'a11y.skip': 'تخطَّ إلى المحتوى',
   'colors.legend': 'اختر لونًا (اختياري)',
   'colors.ariaLabel': 'اختر لونًا',
   'product.view': 'عرض {name}',
   'product.colorsAria': 'الألوان المتاحة',
+  'product.imageAlt': '{name} — صورة عيّنة',
+  'product.galleryAria': 'عرض صورة {index} من {total} لـ {name}',
+  'product.sample': 'عيّنة',
   'home.eyebrow': 'تشكيلة التخرج',
   'home.heading': 'تشكيلة التخرج',
   'home.cta': 'تصفّح الكتالوج',
   'home.whatsappCta': 'اسأل عبر واتساب',
   'home.shopByCategory': 'تسوّق حسب الفئة',
+  'home.stoleTypes': 'أنواع الشال',
+  'home.stoleTypesSub':
+    'خمس قصّات للاختيار — كلٌّ منها موضّحة بالكامل لتتمكن من المقارنة بينها.',
   'home.featured': 'أشكال مميّزة',
   'home.ready': 'جاهز لإيجاد القطعة المناسبة؟',
-  'home.readyBody': 'أخبرنا عن جامعتك وألوانك والجدول الزمني وسنختار لك الستول أو القبعة أو الروب المناسب.',
+  'home.readyBody': 'أخبرنا عن جامعتك وألوانك والجدول الزمني وسنختار لك الشال أو القبعة أو الروب المناسب.',
   'home.contact': 'تواصل معنا',
   'home.stylesCount': '{count} أشكال',
   'shop.breadcrumbHome': 'الرئيسية',
   'shop.breadcrumbShop': 'المتجر',
+  'shop.eyebrow': 'الفئة',
+  'shop.capStylesAria': 'أنواع القبعات',
+  'shop.questions': 'أسئلة عن {plural}؟',
+  'shop.ctaBody': 'أرسل لنا رسالة وسنساعدك في اختيار المناسب.',
   'productPage.breadcrumbHome': 'الرئيسية',
   'productPage.breadcrumbShop': 'المتجر',
   'productPage.type': 'النوع:',
   'productPage.whatsapp': 'استفسر عبر واتساب',
   'productPage.askQuestion': 'اطرح سؤالًا',
   'productPage.more': 'المزيد من {plural}',
-  'site.name': 'تطريز يارا',
-  'site.tagline': 'ستولات وقبعات وأرواب مخصّصة، مطرّزة بعناية.',
+  'site.name': 'يارا للتطريز',
+  'site.tagline': 'شالات وقبعات وأرواب مخصّصة، مطرّزة بعناية.',
+  'site.description':
+    'تطريز يارا — تطريز مخصّص، وتصاميم مطرّزة على القماش. تصفّح أعمالنا وتواصل معنا عبر واتساب للاستفسار.',
+  'seo.homeTitle': 'تطريز يارا — تطريز وتصاميم مخصّصة',
+  'seo.homeDescription':
+    'تصفّح أعمال تطريز يارا — تطريز مخصّص وتصاميم مطرّزة. تعرّف على الألوان المتاحة وأرسل استفسارك عبر واتساب.',
   'whatsapp.productMessage': 'مرحباً، أنا مهتم/ة بـ {product}. اللون: {color}.',
-  'whatsapp.generalMessage': 'مرحباً، لديّ سؤال عن ستولات وقبعات وأرواب التخرج.',
+  'whatsapp.generalMessage': 'مرحباً، لديّ سؤال عن شالات وقبعات وأرواب التخرج.',
 };
 
 const dictionary: Record<Locale, Translation> = { en, ar };
@@ -357,8 +446,10 @@ export function localizedProduct(
 export function localizedCategoryMeta(
   slug: string,
   locale: string,
-): { slug: Category; name: string; plural: string; blurb: string } | null {
-  const meta = CATEGORY_META[slug as Category];
+): { slug: CatalogueCategory; name: string; plural: string; blurb: string } | null {
+  const meta =
+    (CATEGORY_META as Record<string, CategoryMeta>)[slug] ??
+    (CAP_SUBCATEGORY_META as Record<string, CategoryMeta>)[slug];
   if (!meta) return null;
   const picked = categoryMetaFor(meta, locale);
   return { slug: meta.slug, ...picked };
@@ -386,4 +477,60 @@ export function categoriesForLocale(locale: string): Array<{
     const meta = CATEGORY_META[slug];
     return { slug, ...categoryMetaFor(meta, locale) };
   });
+}
+
+/**
+ * Cap sub-categories (Velvet Caps, Crepe Caps) with localized display fields.
+ * These are nested under the single top-level `caps` category.
+ */
+export function capSubcategoriesForLocale(locale: string): Array<{
+  slug: CapSubcategory;
+  name: string;
+  plural: string;
+  blurb: string;
+}> {
+  return CAP_SUBCATEGORIES.map((slug) => {
+    const meta = CAP_SUBCATEGORY_META[slug];
+    return { slug, ...categoryMetaFor(meta, locale) };
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Language preference helpers
+//
+// Kept pure so the persistence rules can be unit-tested independently of the
+// browser. `Layout.astro`'s small inline script applies the same rules: a
+// localized URL is authoritative (and refreshes the stored preference), while
+// root/legacy unprefixed paths follow the stored `lang` cookie.
+// ---------------------------------------------------------------------------
+
+/** Return the locale prefix of a pathname, or `null` for unprefixed paths. */
+export function pathLocale(pathname: string): string | null {
+  const m = /^\/(en|ar)(?:\/|$)/.exec(pathname);
+  return m ? m[1]! : null;
+}
+
+/** Read a supported locale from a Cookie header-style string (`lang=ar`). */
+export function cookieLocale(cookieHeader: string | undefined): string | null {
+  if (!cookieHeader) return null;
+  const m = /(?:^|;\s*)lang=(en|ar)\b/.exec(cookieHeader);
+  return m ? m[1]! : null;
+}
+
+/**
+ * Where an unprefixed legacy path should redirect for the stored preference,
+ * or `null` when no redirect is needed. Localized paths are never redirected
+ * (direct URL access is authoritative).
+ */
+export function localeRedirectTarget(
+  pathname: string,
+  preferred: string | null,
+): string | null {
+  const path = pathname || '/';
+  if (pathLocale(path)) return null;
+  if (preferred === 'ar') return path === '/' ? '/ar/' : `/ar${path}`;
+  if (preferred === 'en' && path !== '/') {
+    return `/en${path.startsWith('/') ? path : `/${path}`}`;
+  }
+  return null;
 }

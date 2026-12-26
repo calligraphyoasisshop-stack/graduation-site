@@ -85,6 +85,29 @@ a:hover,
 a:focus-visible {
   color: var(--wine-soft);
 }
+
+/* Arabic / RTL -------------------------------------------------------------- */
+html[lang='ar'] body {
+  font-family: 'Segoe UI', Tahoma, 'Noto Sans Arabic', 'Geeza Pro', Arial, sans-serif;
+  line-height: 1.75;
+}
+html[lang='ar'] h1,
+html[lang='ar'] h2,
+html[lang='ar'] h3,
+html[lang='ar'] h4 {
+  font-family: 'Segoe UI', Tahoma, 'Noto Sans Arabic', 'Geeza Pro', Arial, sans-serif;
+  letter-spacing: 0;
+}
+[dir='rtl'] .eyebrow,
+[dir='rtl'] .badge {
+  letter-spacing: 0;
+}
+/* Keep Latin names, URLs and numbers isolated inside RTL pages. */
+[dir='rtl'] .ltr,
+[dir='rtl'] [lang='en'] {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
 button {
   font: inherit;
   cursor: pointer;
@@ -255,7 +278,7 @@ p {
 /* Skip link ---------------------------------------------------------------- */
 .skip-link {
   position: absolute;
-  left: var(--container-pad);
+  inset-inline-start: var(--container-pad);
   top: -100px;
   background: var(--wine);
   color: var(--white);

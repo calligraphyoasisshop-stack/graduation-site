@@ -13,7 +13,7 @@
 //      <html lang dir> set per locale (checked when dist/ is present).
 // ---------------------------------------------------------------------------
 
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -31,19 +31,58 @@ import {
   colorName,
   productUrlFor,
   categoriesForLocale,
+  capSubcategoriesForLocale,
+  pathLocale,
+  cookieLocale,
+  localeRedirectTarget,
 } from '../src/i18n/index.js';
 import { products } from '../src/data/products.js';
-import { CATEGORIES, CATEGORY_META } from '../src/data/types.js';
+import {
+  CAP_SUBCATEGORIES,
+  CAP_SUBCATEGORY_META,
+  CATEGORIES,
+  CATEGORY_META,
+} from '../src/data/types.js';
 import { colors } from '../src/data/colors.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CONFIG = path.join(ROOT, 'astro.config.mjs');
 const DIST = path.join(ROOT, 'dist');
+const CF_ASSETS = path.join(
+  ROOT,
+  '.cloudflare',
+  'output',
+  'v1',
+  'workers',
+  'default',
+  'assets',
+);
+const BUILD_ROOTS = [DIST, CF_ASSETS];
+
+/** Candidate paths for a route file: `dist/` or the Cloudflare build assets. */
+function builtCandidates(rel: string): string[] {
+  const candidates = [rel];
+  // Astro's directory build writes a `/404` route as `404/index.html`.
+  if (rel.endsWith('/404.html')) {
+    candidates.push(rel.replace(/404\.html$/, '404/index.html'));
+  }
+  return candidates;
+}
+
+function builtExists(rel: string): boolean {
+  return BUILD_ROOTS.some((root) =>
+    builtCandidates(rel).some((candidate) => existsSync(path.join(root, candidate))),
+  );
+}
 
 function readBuilt(rel: string): string | null {
-  const full = path.join(DIST, rel);
-  if (!existsSync(full)) return null;
-  return readFileSync(full, 'utf-8');
+  for (const root of BUILD_ROOTS) {
+    for (const candidate of builtCandidates(rel)) {
+      const full = path.join(root, candidate);
+      if (existsSync(full)) return readFileSync(full, 'utf-8');
+    }
+  }
+  return null;
 }
 
 describe('astro i18n config', () => {
@@ -133,8 +172,8 @@ describe('locale path helpers', () => {
     expect(alts).toHaveLength(2);
     const en = alts.find((a) => a.locale === 'en')!;
     const ar = alts.find((a) => a.locale === 'ar')!;
-    expect(en.url).toBe('https://yara-embroidery.example.com/en/products/velvet-stole');
-    expect(ar.url).toBe('https://yara-embroidery.example.com/ar/products/velvet-stole');
+    expect(en.url).toBe('https://yaraembroidery.com/en/products/velvet-stole');
+    expect(ar.url).toBe('https://yaraembroidery.com/ar/products/velvet-stole');
   });
 });
 
@@ -162,8 +201,15 @@ describe('localized catalogue accessors', () => {
       expect(CATEGORY_META[c].nameAr, `${c} nameAr`).toBeTruthy();
       expect(CATEGORY_META[c].blurbAr, `${c} blurbAr`).toBeTruthy();
     }
+    for (const c of CAP_SUBCATEGORIES) {
+      expect(CAP_SUBCATEGORY_META[c].nameAr, `${c} nameAr`).toBeTruthy();
+      expect(CAP_SUBCATEGORY_META[c].blurbAr, `${c} blurbAr`).toBeTruthy();
+    }
     expect(localizedCategoryMeta('stoles', 'ar').name).toBe(CATEGORY_META['stoles'].nameAr);
     expect(localizedCategoryMeta('stoles', 'en').name).toBe(CATEGORY_META['stoles'].name);
+    expect(localizedCategoryMeta('cap-crepe', 'ar')?.name).toBe(
+      CAP_SUBCATEGORY_META['cap-crepe'].nameAr,
+    );
   });
 
   it('every color has an Arabic name and colorName picks per language', () => {
@@ -179,28 +225,85 @@ describe('localized catalogue accessors', () => {
 
   it('productUrlFor returns locale-prefixed absolute URLs', () => {
     expect(productUrlFor('velvet-stole', 'ar')).toBe(
-      'https://yara-embroidery.example.com/ar/products/velvet-stole',
+      'https://yaraembroidery.com/ar/products/velvet-stole',
     );
     expect(productUrlFor('velvet-stole', 'en')).toBe(
-      'https://yara-embroidery.example.com/en/products/velvet-stole',
+      'https://yaraembroidery.com/en/products/velvet-stole',
     );
     expect(productUrlFor('velvet-stole', 'zz')).toBe(
-      'https://yara-embroidery.example.com/en/products/velvet-stole',
+      'https://yaraembroidery.com/en/products/velvet-stole',
     );
   });
 
-  it('categoriesForLocale returns localized meta for all categories', () => {
+  it('categoriesForLocale returns only the three top-level categories', () => {
     const ar = categoriesForLocale('ar');
     expect(ar).toHaveLength(3);
+    expect(ar.map((e) => e.slug)).toEqual(['stoles', 'caps', 'robes']);
     for (const entry of ar) {
       expect(entry.name).toBeTruthy();
       expect(entry.blurb).toBeTruthy();
     }
     expect(ar.find((e) => e.slug === 'caps')?.name).toBe(CATEGORY_META['caps'].nameAr);
   });
+
+  it('capSubcategoriesForLocale returns velvet and crepe under caps', () => {
+    const en = capSubcategoriesForLocale('en');
+    expect(en.map((e) => e.slug)).toEqual(['cap-velvet', 'cap-crepe']);
+    const ar = capSubcategoriesForLocale('ar');
+    expect(ar.find((e) => e.slug === 'cap-velvet')?.plural).toBe(
+      CAP_SUBCATEGORY_META['cap-velvet'].pluralAr,
+    );
+    expect(ar.find((e) => e.slug === 'cap-crepe')?.blurb).toBe(
+      CAP_SUBCATEGORY_META['cap-crepe'].blurbAr,
+    );
+  });
 });
 
-describe('Built site — bilingual trees (when dist/ is present)', () => {
+describe('language preference helpers', () => {
+  it('reads the locale prefix from a pathname', () => {
+    expect(pathLocale('/en/')).toBe('en');
+    expect(pathLocale('/ar/products/velvet-stole')).toBe('ar');
+    expect(pathLocale('/en')).toBe('en');
+    expect(pathLocale('/')).toBeNull();
+    expect(pathLocale('/shop/stoles')).toBeNull();
+    expect(pathLocale('/english/')).toBeNull();
+  });
+
+  it('reads the stored locale from a cookie header', () => {
+    expect(cookieLocale('lang=ar')).toBe('ar');
+    expect(cookieLocale('theme=dark; lang=en; x=1')).toBe('en');
+    expect(cookieLocale('language=ar')).toBeNull();
+    expect(cookieLocale('lang=fr')).toBeNull();
+    expect(cookieLocale(undefined)).toBeNull();
+  });
+
+  it('redirects unprefixed paths using the stored preference, never localized paths', () => {
+    expect(localeRedirectTarget('/', 'ar')).toBe('/ar/');
+    expect(localeRedirectTarget('/', 'en')).toBeNull();
+    expect(localeRedirectTarget('/', null)).toBeNull();
+    expect(localeRedirectTarget('/shop/stoles', 'ar')).toBe('/ar/shop/stoles');
+    expect(localeRedirectTarget('/shop/stoles', 'en')).toBe('/en/shop/stoles');
+    expect(localeRedirectTarget('/shop/stoles', null)).toBeNull();
+    // Direct localized URLs are authoritative (no redirect).
+    expect(localeRedirectTarget('/en/shop/stoles', 'ar')).toBeNull();
+    expect(localeRedirectTarget('/ar/shop/stoles', 'en')).toBeNull();
+  });
+});
+
+/** Collect the extracted CSS stylesheets from the build output. */
+function readBuiltCss(): string {
+  let css = '';
+  for (const root of BUILD_ROOTS) {
+    const dir = path.join(root, '_astro');
+    if (!existsSync(dir)) continue;
+    for (const file of readdirSync(dir).filter((f) => f.endsWith('.css'))) {
+      css += readFileSync(path.join(dir, file), 'utf-8');
+    }
+  }
+  return css;
+}
+
+describe('Built site — bilingual trees (when build output is present)', () => {
   const homeEn = readBuilt('en/index.html');
   const homeAr = readBuilt('ar/index.html');
   // Skip the whole suite when there is no build to inspect.
@@ -211,34 +314,206 @@ describe('Built site — bilingual trees (when dist/ is present)', () => {
     expect(homeAr).not.toBeNull();
     // Every category and product page exists in both locales.
     for (const c of CATEGORIES) {
-      expect(existsSync(path.join(DIST, `en/shop/${c}/index.html`)), `en/shop/${c}`).toBe(true);
-      expect(existsSync(path.join(DIST, `ar/shop/${c}/index.html`)), `ar/shop/${c}`).toBe(true);
+      expect(builtExists(`en/shop/${c}/index.html`), `en/shop/${c}`).toBe(true);
+      expect(builtExists(`ar/shop/${c}/index.html`), `ar/shop/${c}`).toBe(true);
     }
     for (const p of products) {
-      expect(existsSync(path.join(DIST, `en/products/${p.slug}/index.html`)), `en product ${p.slug}`).toBe(true);
-      expect(existsSync(path.join(DIST, `ar/products/${p.slug}/index.html`)), `ar product ${p.slug}`).toBe(true);
+      expect(builtExists(`en/products/${p.slug}/index.html`), `en product ${p.slug}`).toBe(true);
+      expect(builtExists(`ar/products/${p.slug}/index.html`), `ar product ${p.slug}`).toBe(true);
     }
-    expect(existsSync(path.join(DIST, 'en/404.html'))).toBe(true);
-    expect(existsSync(path.join(DIST, 'ar/404.html'))).toBe(true);
+    expect(builtExists('en/404.html')).toBe(true);
+    expect(builtExists('ar/404.html')).toBe(true);
   });
 
   pagesIt('sets <html lang dir> per locale', () => {
     expect(homeEn).toMatch(/<html[^>]*lang="en"[^>]*dir="ltr"/);
     expect(homeAr).toMatch(/<html[^>]*lang="ar"[^>]*dir="rtl"/);
+    const shopEn = readBuilt('en/shop/caps/index.html')!;
+    const shopAr = readBuilt('ar/shop/caps/index.html')!;
+    const productEn = readBuilt('en/products/cap-crepe-black/index.html')!;
+    const productAr = readBuilt('ar/products/cap-crepe-black/index.html')!;
+    const notFoundEn = readBuilt('en/404.html')!;
+    const notFoundAr = readBuilt('ar/404.html')!;
+    expect(shopEn).toMatch(/<html[^>]*lang="en"[^>]*dir="ltr"/);
+    expect(shopAr).toMatch(/<html[^>]*lang="ar"[^>]*dir="rtl"/);
+    expect(productEn).toMatch(/<html[^>]*lang="en"[^>]*dir="ltr"/);
+    expect(productAr).toMatch(/<html[^>]*lang="ar"[^>]*dir="rtl"/);
+    expect(notFoundEn).toMatch(/<html[^>]*lang="en"[^>]*dir="ltr"/);
+    expect(notFoundAr).toMatch(/<html[^>]*lang="ar"[^>]*dir="rtl"/);
   });
 
   pagesIt('renders Arabic UI text on Arabic pages', () => {
     expect(homeAr).toContain(t('ar', 'nav.home'));
     expect(homeAr).toContain(t('ar', 'buttons.enquire'));
+    expect(homeAr).toContain(t('ar', 'home.shopByCategory'));
+    expect(homeAr).toContain(t('ar', 'home.featured'));
+
+    const shopAr = readBuilt('ar/shop/caps/index.html')!;
+    expect(shopAr).toContain(localizedCategoryMeta('caps', 'ar')!.plural);
+    expect(shopAr).toContain(t('ar', 'shop.eyebrow'));
+    // Velvet and crepe caps are grouped under the single caps page.
+    for (const sub of CAP_SUBCATEGORIES) {
+      expect(shopAr, sub).toContain(CAP_SUBCATEGORY_META[sub].pluralAr!);
+    }
+
+    const productAr = readBuilt('ar/products/cap-crepe-black/index.html')!;
+    const product = products.find((p) => p.slug === 'cap-crepe-black')!;
+    expect(productAr).toContain(localizedProduct(product, 'ar').name);
+    expect(productAr).toContain(t('ar', 'colors.legend'));
+    expect(productAr).toContain(t('ar', 'productPage.whatsapp'));
+    expect(productAr).toContain(t('ar', 'productPage.askQuestion'));
+    expect(productAr).toContain('المزيد من');
+
+    const notFoundAr = readBuilt('ar/404.html')!;
+    expect(notFoundAr).toContain(t('ar', 'notFound.title'));
+    expect(notFoundAr).toContain(t('ar', 'notFound.backHome'));
   });
 
   pagesIt('renders English UI text on English pages', () => {
     expect(homeEn).toContain(t('en', 'nav.home'));
     expect(homeEn).toContain(t('en', 'buttons.enquire'));
+    expect(homeEn).toContain(t('en', 'home.shopByCategory'));
+    expect(homeEn).toContain(t('en', 'home.featured'));
+
+    const shopEn = readBuilt('en/shop/caps/index.html')!;
+    expect(shopEn).toContain(CATEGORY_META['caps'].plural);
+    expect(shopEn).toContain(t('en', 'shop.eyebrow'));
+    // Velvet and crepe caps are grouped under the single caps page.
+    for (const sub of CAP_SUBCATEGORIES) {
+      expect(shopEn, sub).toContain(CAP_SUBCATEGORY_META[sub].plural);
+    }
+
+    const productEn = readBuilt('en/products/cap-crepe-black/index.html')!;
+    const product = products.find((p) => p.slug === 'cap-crepe-black')!;
+    expect(productEn).toContain(product.name);
+    expect(productEn).toContain(t('en', 'colors.legend'));
+    expect(productEn).toContain(t('en', 'productPage.whatsapp'));
+  });
+
+  pagesIt('shows only one top-level caps category, with velvet/crepe nested under it', () => {
+    expect(homeEn).toContain('href="/en/shop/caps"');
+    expect(homeAr).toContain('href="/ar/shop/caps"');
+    for (const html of [homeEn!, homeAr!]) {
+      expect(html).not.toContain('/shop/cap-crepe');
+      expect(html).not.toContain('/shop/cap-velvet');
+    }
   });
 
   pagesIt('shows the language switcher with the counterpart locale link', () => {
     expect(homeEn).toMatch(/href="\/ar\/"/);
     expect(homeAr).toMatch(/href="\/en\/"/);
+    // Current language is marked active for both UI and assistive tech.
+    expect(homeEn).toMatch(
+      /<a[^>]*href="\/en\/"[^>]*class="lang-link is-active"[^>]*aria-current="page"[^>]*data-lang-switch="en"/,
+    );
+    expect(homeEn).toMatch(/<a[^>]*href="\/ar\/"[^>]*data-lang-switch="ar"/);
+    expect(homeAr).toMatch(
+      /<a[^>]*href="\/ar\/"[^>]*class="lang-link is-active"[^>]*aria-current="page"[^>]*data-lang-switch="ar"/,
+    );
+    expect(homeAr).toMatch(/<a[^>]*href="\/en\/"[^>]*data-lang-switch="en"/);
+  });
+
+  pagesIt('preserves the equivalent localized path when switching', () => {
+    const shopEn = readBuilt('en/shop/caps/index.html')!;
+    const shopAr = readBuilt('ar/shop/caps/index.html')!;
+    expect(shopEn).toContain('href="/ar/shop/caps"');
+    expect(shopAr).toContain('href="/en/shop/caps"');
+
+    const productEn = readBuilt('en/products/cap-crepe-black/index.html')!;
+    const productAr = readBuilt('ar/products/cap-crepe-black/index.html')!;
+    expect(productEn).toContain('href="/ar/products/cap-crepe-black"');
+    expect(productAr).toContain('href="/en/products/cap-crepe-black"');
+
+    // A 404 falls back to the localized homepage rather than a missing path.
+    const notFoundAr = readBuilt('ar/404.html')!;
+    expect(notFoundAr).toContain('href="/en/"');
+    expect(notFoundAr).toContain('href="/ar/"');
+  });
+
+  pagesIt('keeps the switcher available outside the mobile-only menu', () => {
+    for (const html of [homeEn!, homeAr!]) {
+      const switcherAt = html.indexOf('class="lang-switcher"');
+      expect(switcherAt).toBeGreaterThan(-1);
+      expect(switcherAt).toBeLessThan(html.indexOf('id="primary-menu"'));
+    }
+  });
+
+  pagesIt('stores the chosen language in a persistent cookie', () => {
+    for (const html of [homeEn!, homeAr!]) {
+      expect(html).toContain('data-lang-switch');
+      expect(html).toContain('document.cookie');
+      expect(html).toContain('max-age=31536000');
+      expect(html).toContain('SameSite=Lax');
+      expect(html).toContain('location.replace');
+    }
+  });
+
+  pagesIt('emits locale-specific title, description, canonical and hreflang', () => {
+    expect(homeEn).toContain(`<title>${t('en', 'seo.homeTitle')}</title>`);
+    expect(homeEn).toMatch(
+      /<meta name="description" content="[^"]*Browse Yara's Embroidery work/,
+    );
+    expect(homeEn).toContain(
+      '<link rel="canonical" href="https://yaraembroidery.com/en/" />',
+    );
+    expect(homeEn).toContain(
+      '<link rel="hreflang" hreflang="en" href="https://yaraembroidery.com/en/" />',
+    );
+    expect(homeEn).toContain(
+      '<link rel="hreflang" hreflang="ar" href="https://yaraembroidery.com/ar/" />',
+    );
+
+    expect(homeAr).toContain(`<title>${t('ar', 'seo.homeTitle')}</title>`);
+    expect(homeAr).toContain(`content="${t('ar', 'seo.homeDescription')}"`);
+    expect(homeAr).toContain(
+      '<link rel="canonical" href="https://yaraembroidery.com/ar/" />',
+    );
+    expect(homeAr).toContain(
+      '<link rel="hreflang" hreflang="en" href="https://yaraembroidery.com/en/" />',
+    );
+    expect(homeAr).toContain(
+      '<link rel="hreflang" hreflang="ar" href="https://yaraembroidery.com/ar/" />',
+    );
+
+    const shopAr = readBuilt('ar/shop/caps/index.html')!;
+    expect(shopAr).toContain(
+      `<title>${localizedCategoryMeta('caps', 'ar')!.plural} — ${t('ar', 'site.name')}</title>`,
+    );
+    expect(shopAr).toContain(`content="${CATEGORY_META['caps'].blurbAr}"`);
+    expect(shopAr).toContain(
+      '<link rel="canonical" href="https://yaraembroidery.com/ar/shop/caps" />',
+    );
+
+    const product = products.find((p) => p.slug === 'cap-crepe-black')!;
+    const productAr = readBuilt('ar/products/cap-crepe-black/index.html')!;
+    expect(productAr).toContain(
+      `<title>${localizedProduct(product, 'ar').name} — ${t('ar', 'site.name')}</title>`,
+    );
+    expect(productAr).toContain(`content="${localizedProduct(product, 'ar').shortDescription}"`);
+    expect(productAr).toContain(
+      '<link rel="canonical" href="https://yaraembroidery.com/ar/products/cap-crepe-black" />',
+    );
+    const notFoundAr = readBuilt('ar/404.html')!;
+    expect(notFoundAr).toContain(`<title>${t('ar', 'notFound.metaTitle')} — ${t('ar', 'site.name')}</title>`);
+  });
+
+  pagesIt('ships RTL-aware CSS and visible switcher styles', () => {
+    const css = readBuiltCss();
+    expect(css).toMatch(/\[dir=rtl\]/);
+    expect(css).toMatch(/html\[lang=ar\]/);
+    expect(css).toMatch(/\.skip-link[^}]*inset-inline-start/);
+    expect(css).toMatch(/\.nav-list[^}]*inset-inline-end/);
+    expect(css).toMatch(/\.lang-switcher[^}]*display:\s*inline-flex/);
+  });
+
+  it('redirects legacy unprefixed URLs to the /en/ tree without duplicate pages', () => {
+    const redirects = readFileSync(path.join(ROOT, 'public', '_redirects'), 'utf-8');
+    expect(redirects).toMatch(/^\/shop\/\*\s+\/en\/shop\/:splat\s+301$/m);
+    expect(redirects).toMatch(/^\/products\/\*\s+\/en\/products\/:splat\s+301$/m);
+    // The built assets include the redirects file for Cloudflare.
+    if (existsSync(path.join(CF_ASSETS, '_redirects'))) {
+      const builtRedirects = readFileSync(path.join(CF_ASSETS, '_redirects'), 'utf-8');
+      expect(builtRedirects).toContain('/en/shop/:splat');
+    }
   });
 });

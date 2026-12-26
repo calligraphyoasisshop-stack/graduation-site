@@ -1,0 +1,15 @@
+---
+import ShopPage from '../../../components/ShopPage.astro';
+import { CATEGORIES, type Category } from '../../../data/types.js';
+import { locales } from '../../../i18n/index.js';
+
+export function getStaticPaths() {
+  return locales.flatMap((lang) =>
+    CATEGORIES.map((category) => ({ params: { lang, category } })),
+  );
+}
+
+const { lang, category } = Astro.params as { lang: string; category: Category };
+---
+
+<ShopPage category={category} locale={lang} />

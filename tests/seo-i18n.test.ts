@@ -44,12 +44,12 @@ describe('head() — hreflang and canonical', () => {
     const enTag = alts.find((t) => /hreflang=["\x27]?en/.test(t))!;
     const arTag = alts.find((t) => /hreflang=["\x27]?ar/.test(t))!;
 
-    expect(enTag).toContain('https://yara-embroidery.example.com/en/products/velvet-stole');
-    expect(arTag).toContain('https://yara-embroidery.example.com/ar/products/velvet-stole');
+    expect(enTag).toContain('https://yaraembroidery.com/en/products/velvet-stole');
+    expect(arTag).toContain('https://yaraembroidery.com/ar/products/velvet-stole');
 
     // Canonical is the EN variant for an EN page (default locale).
     expect(block).toMatch(
-      /<link\b[^>]*rel="canonical"[^>]*href="https:\/\/yara-embroidery\.example\.com\/en\/products\/velvet-stole"/i,
+      /<link\b[^>]*rel="canonical"[^>]*href="https:\/\/yaraembroidery\.com\/en\/products\/velvet-stole"/i,
     );
   });
 
@@ -59,13 +59,13 @@ describe('head() — hreflang and canonical', () => {
       description: 'وصف',
       path: '/products/velvet-stole',
       locale: 'ar',
-      titleAr: 'ستول',
-      descriptionAr: 'وصف ستول',
+      titleAr: 'شال',
+      descriptionAr: 'وصف شال',
     });
-    expect(block).toContain('<title>ستول</title>');
-    expect(block).toMatch(/<meta name="description" content="وصف ستول"/i);
+    expect(block).toContain('<title>شال</title>');
+    expect(block).toMatch(/<meta name="description" content="وصف شال"/i);
     expect(block).toMatch(
-      /rel="canonical"[^>]*href="https:\/\/yara-embroidery\.example\.com\/ar\/products\/velvet-stole"/i,
+      /rel="canonical"[^>]*href="https:\/\/yaraembroidery\.com\/ar\/products\/velvet-stole"/i,
     );
     // Both alternates still present on the AR page.
     const alts = altTagsFor(block);
@@ -81,8 +81,8 @@ describe('head() — hreflang and canonical', () => {
   });
 
   it('keeps the home page canonical at the locale-prefixed origin', () => {
-    expect(absoluteUrl('/', 'ar')).toBe('https://yara-embroidery.example.com/ar/');
-    expect(absoluteUrl('/', 'en')).toBe('https://yara-embroidery.example.com/en/');
+    expect(absoluteUrl('/', 'ar')).toBe('https://yaraembroidery.com/ar/');
+    expect(absoluteUrl('/', 'en')).toBe('https://yaraembroidery.com/en/');
   });
 });
 
@@ -94,19 +94,29 @@ describe('public/sitemap.xml — bilingual, no stale origin', () => {
   });
 
   it('lists both locale variants of the home page', () => {
-    expect(xml).toContain('https://yara-embroidery.example.com/en/');
-    expect(xml).toContain('https://yara-embroidery.example.com/ar/');
+    expect(xml).toContain('https://yaraembroidery.com/en/');
+    expect(xml).toContain('https://yaraembroidery.com/ar/');
   });
 
   it('lists both locale variants of every category and product page', () => {
     for (const c of CATEGORIES) {
-      expect(xml).toContain(`https://yara-embroidery.example.com/en/shop/${c}/`);
-      expect(xml).toContain(`https://yara-embroidery.example.com/ar/shop/${c}/`);
+      expect(xml).toContain(`https://yaraembroidery.com/en/shop/${c}/`);
+      expect(xml).toContain(`https://yaraembroidery.com/ar/shop/${c}/`);
     }
     for (const p of products) {
-      expect(xml).toContain(`https://yara-embroidery.example.com/en/products/${p.slug}/`);
-      expect(xml).toContain(`https://yara-embroidery.example.com/ar/products/${p.slug}/`);
+      expect(xml).toContain(`https://yaraembroidery.com/en/products/${p.slug}/`);
+      expect(xml).toContain(`https://yaraembroidery.com/ar/products/${p.slug}/`);
     }
+  });
+
+  it('lists exactly the current catalogue products and categories', () => {
+    const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+    const expectedPaths = [
+      '/en/',
+      ...CATEGORIES.map((c) => `/en/shop/${c}/`),
+      ...products.map((p) => `/en/products/${p.slug}/`),
+    ];
+    expect(locs).toEqual(expectedPaths.map((p) => `https://yaraembroidery.com${p}`));
   });
 
   it('includes xhtml:link hreflang alternates', () => {
@@ -117,7 +127,7 @@ describe('public/sitemap.xml — bilingual, no stale origin', () => {
 
   it('points robots.txt at the configured sitemap', () => {
     const robots = readFileSync(path.join(ROOT, 'public/robots.txt'), 'utf-8');
-    expect(robots).toContain('https://yara-embroidery.example.com/sitemap.xml');
+    expect(robots).toContain('https://yaraembroidery.com/sitemap.xml');
   });
 });
 

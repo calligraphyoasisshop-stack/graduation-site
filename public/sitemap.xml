@@ -1,99 +1,130 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
-        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
-    <loc>https://yara-embroidery.example.com/en/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://yara-embroidery.example.com/en/" />
-    <xhtml:link rel="alternate" hreflang="ar" href="https://yara-embroidery.example.com/ar/" />
-    <lastmod>2026-12-24</lastmod>
+    <loc>https://yaraembroidery.com/en/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://yaraembroidery.com/en/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://yaraembroidery.com/ar/" />
+    <lastmod>2026-12-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://yara-embroidery.example.com/en/shop/stoles/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://yara-embroidery.example.com/en/shop/stoles/" />
-    <xhtml:link rel="alternate" hreflang="ar" href="https://yara-embroidery.example.com/ar/shop/stoles/" />
-    <lastmod>2026-12-24</lastmod>
+    <loc>https://yaraembroidery.com/en/shop/stoles/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://yaraembroidery.com/en/shop/stoles/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://yaraembroidery.com/ar/shop/stoles/" />
+    <lastmod>2026-12-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://yara-embroidery.example.com/en/shop/caps/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://yara-embroidery.example.com/en/shop/caps/" />
-    <xhtml:link rel="alternate" hreflang="ar" href="https://yara-embroidery.example.com/ar/shop/caps/" />
-    <lastmod>2026-12-24</lastmod>
+    <loc>https://yaraembroidery.com/en/shop/caps/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://yaraembroidery.com/en/shop/caps/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://yaraembroidery.com/ar/shop/caps/" />
+    <lastmod>2026-12-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://yara-embroidery.example.com/en/shop/robes/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://yara-embroidery.example.com/en/shop/robes/" />
-    <xhtml:link rel="alternate" hreflang="ar" href="https://yara-embroidery.example.com/ar/shop/robes/" />
-    <lastmod>2026-12-24</lastmod>
+    <loc>https://yaraembroidery.com/en/shop/robes/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://yaraembroidery.com/en/shop/robes/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://yaraembroidery.com/ar/shop/robes/" />
+    <lastmod>2026-12-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://yara-embroidery.example.com/en/products/velvet-stole/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://yara-embroidery.example.com/en/products/velvet-stole/" />
-    <xhtml:link rel="alternate" hreflang="ar" href="https://yara-embroidery.example.com/ar/products/velvet-stole/" />
-    <lastmod>2026-12-24</lastmod>
+    <loc>https://yaraembroidery.com/en/products/velvet-stole/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://yaraembroidery.com/en/products/velvet-stole/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://yaraembroidery.com/ar/products/velvet-stole/" />
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://yara-embroidery.example.com/en/products/satin-stole/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://yara-embroidery.example.com/en/products/satin-stole/" />
-    <xhtml:link rel="alternate" hreflang="ar" href="https://yara-embroidery.example.com/ar/products/satin-stole/" />
-    <lastmod>2026-12-24</lastmod>
+    <loc>https://yaraembroidery.com/en/products/satin-stole/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://yaraembroidery.com/en/products/satin-stole/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://yaraembroidery.com/ar/products/satin-stole/" />
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://yara-embroidery.example.com/en/products/crepe-stole/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://yara-embroidery.example.com/en/products/crepe-stole/" />
-    <xhtml:link rel="alternate" hreflang="ar" href="https://yara-embroidery.example.com/ar/products/crepe-stole/" />
-    <lastmod>2026-12-24</lastmod>
+    <loc>https://yaraembroidery.com/en/products/crepe-stole/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://yaraembroidery.com/en/products/crepe-stole/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://yaraembroidery.com/ar/products/crepe-stole/" />
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://yara-embroidery.example.com/en/products/classic-mortarboard/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://yara-embroidery.example.com/en/products/classic-mortarboard/" />
-    <xhtml:link rel="alternate" hreflang="ar" href="https://yara-embroidery.example.com/ar/products/classic-mortarboard/" />
-    <lastmod>2026-12-24</lastmod>
+    <loc>https://yaraembroidery.com/en/products/robe-black/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://yaraembroidery.com/en/products/robe-black/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://yaraembroidery.com/ar/products/robe-black/" />
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://yara-embroidery.example.com/en/products/executive-cap/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://yara-embroidery.example.com/en/products/executive-cap/" />
-    <xhtml:link rel="alternate" hreflang="ar" href="https://yara-embroidery.example.com/ar/products/executive-cap/" />
-    <lastmod>2026-12-24</lastmod>
+    <loc>https://yaraembroidery.com/en/products/robe-pink/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://yaraembroidery.com/en/products/robe-pink/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://yaraembroidery.com/ar/products/robe-pink/" />
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://yara-embroidery.example.com/en/products/bachelors-gown/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://yara-embroidery.example.com/en/products/bachelors-gown/" />
-    <xhtml:link rel="alternate" hreflang="ar" href="https://yara-embroidery.example.com/ar/products/bachelors-gown/" />
-    <lastmod>2026-12-24</lastmod>
+    <loc>https://yaraembroidery.com/en/products/cap-crepe-black/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://yaraembroidery.com/en/products/cap-crepe-black/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://yaraembroidery.com/ar/products/cap-crepe-black/" />
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://yara-embroidery.example.com/en/products/doctoral-gown/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://yara-embroidery.example.com/en/products/doctoral-gown/" />
-    <xhtml:link rel="alternate" hreflang="ar" href="https://yara-embroidery.example.com/ar/products/doctoral-gown/" />
-    <lastmod>2026-12-24</lastmod>
+    <loc>https://yaraembroidery.com/en/products/cap-crepe-dusty-pink/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://yaraembroidery.com/en/products/cap-crepe-dusty-pink/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://yaraembroidery.com/ar/products/cap-crepe-dusty-pink/" />
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://yara-embroidery.example.com/en/products/masters-gown/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://yara-embroidery.example.com/en/products/masters-gown/" />
-    <xhtml:link rel="alternate" hreflang="ar" href="https://yara-embroidery.example.com/ar/products/masters-gown/" />
-    <lastmod>2026-12-24</lastmod>
+    <loc>https://yaraembroidery.com/en/products/cap-crepe-pink/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://yaraembroidery.com/en/products/cap-crepe-pink/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://yaraembroidery.com/ar/products/cap-crepe-pink/" />
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://yaraembroidery.com/en/products/cap-crepe-sage/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://yaraembroidery.com/en/products/cap-crepe-sage/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://yaraembroidery.com/ar/products/cap-crepe-sage/" />
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://yaraembroidery.com/en/products/cap-velvet-black/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://yaraembroidery.com/en/products/cap-velvet-black/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://yaraembroidery.com/ar/products/cap-velvet-black/" />
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://yaraembroidery.com/en/products/cap-velvet-burgundy/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://yaraembroidery.com/en/products/cap-velvet-burgundy/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://yaraembroidery.com/ar/products/cap-velvet-burgundy/" />
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://yaraembroidery.com/en/products/cap-velvet-darkblue/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://yaraembroidery.com/en/products/cap-velvet-darkblue/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://yaraembroidery.com/ar/products/cap-velvet-darkblue/" />
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>

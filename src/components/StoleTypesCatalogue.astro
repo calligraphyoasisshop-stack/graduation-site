@@ -1,0 +1,122 @@
+---
+import { STOLE_TYPES } from '../data/stoleTypes.js';
+
+interface Props {
+  /** Locale of the current page ('en' | 'ar') for labels and heading. */
+  locale?: string;
+  /** Heading id for `aria-labelledby`. */
+  headingId?: string;
+  /** Heading text. */
+  heading?: string;
+  /** Subtitle text. */
+  subtitle?: string;
+}
+
+const {
+  locale = 'en',
+  headingId = 'stole-types-heading',
+  heading = 'Stole types',
+  subtitle = '',
+} = Astro.props;
+
+const nameOf = (t: (typeof STOLE_TYPES)[number]) =>
+  locale === 'ar' ? t.nameAr : t.name;
+---
+
+<section class="section stole-types" aria-labelledby={headingId}>
+  <div class="container">
+    <h2 id={headingId} class="section-heading">{heading}</h2>
+    {subtitle && <p class="stole-types-sub muted">{subtitle}</p>}
+    <ul class="stole-types-grid">
+      {STOLE_TYPES.map((t) => (
+        <li class="stole-type-card">
+          <div class="stole-type-frame">
+            <img
+              src={t.image}
+              alt={nameOf(t)}
+              width="864"
+              height="1152"
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+          <p class="stole-type-name">{nameOf(t)}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .stole-types-sub {
+    margin: 0 0 var(--space-5);
+    max-width: 60ch;
+  }
+
+  .stole-types-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+  }
+
+  @media (min-width: 640px) {
+    .stole-types-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-4);
+    }
+  }
+
+  @media (min-width: 900px) {
+    .stole-types-grid {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+  }
+
+  .stole-type-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3);
+    background: var(--surface-soft);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+  }
+
+  @media (hover: hover) {
+    .stole-type-card:hover {
+      box-shadow: var(--shadow);
+      border-color: var(--mauve-soft);
+    }
+  }
+
+  .stole-type-frame {
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--white);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .stole-type-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+
+  .stole-type-name {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--ink);
+    text-align: center;
+    line-height: 1.4;
+  }
+</style>

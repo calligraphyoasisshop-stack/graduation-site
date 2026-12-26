@@ -1,0 +1,547 @@
+---
+import Layout from './Layout.astro';
+import ColorSwatches from './ColorSwatches.astro';
+import { site } from '../config/site.js';
+import type { Product } from '../data/types.js';
+import { products, byCategory } from '../data/products.js';
+import { colorsForProduct } from '../data/colors.js';
+import {
+  productWhatsAppLink,
+  productMessage,
+  generalWhatsAppLink,
+  baseUrl,
+  externalLinkAttrs,
+} from '../utils/whatsapp.js';
+import {
+  t,
+  fill,
+  localePath,
+  localizedProduct,
+  localizedCategoryMeta,
+  colorName,
+} from '../i18n/index.js';
+
+interface Props {
+  product: Product;
+  locale?: string;
+}
+
+const { product, locale: localeProp } = Astro.props;
+const locale = localeProp ?? Astro.currentLocale ?? 'en';
+
+const localized = localizedProduct(product, locale);
+const localizedAr = localizedProduct(product, 'ar');
+const category =
+  localizedCategoryMeta(product.category, locale) ?? {
+    slug: product.category,
+    name: product.category,
+    plural: product.category,
+    blurb: '',
+  };
+const subcategory = product.subcategory
+  ? localizedCategoryMeta(product.subcategory, locale)
+  : null;
+const badgeMeta = subcategory ?? category;
+const colors = colorsForProduct(product.colorIds);
+const whatsapp = productWhatsAppLink(product, locale);
+const generalWhatsapp = generalWhatsAppLink(locale);
+
+// Gallery: primary image + optional `gallery` array (e.g. the `-N` cap variants).
+const gallery = [product.image, ...(product.gallery ?? [])];
+const showGallery = gallery.length > 1;
+
+const pageMeta = {
+  title: `${product.name} — ${site.name}`,
+  description: product.shortDescription,
+  titleAr: `${localizedAr.name} — ${t('ar', 'site.name')}`,
+  descriptionAr: localizedAr.shortDescription,
+  path: `/products/${product.slug}`,
+  locale,
+};
+
+// Build the inline color→CTA enhancement as a plain-JS string in the
+// frontmatter, then inject it verbatim. Astro does not interpolate `{...}`
+// expressions inside <script> tags and compiles their bodies as TSX, so we
+// pre-serialize every dynamic value here.
+const waBaseUrl = baseUrl() ?? '';
+const colorPairsJson = JSON.stringify(
+  colors.map((c) => [c.id, colorName(c, locale)]),
+);
+const productNameJson = JSON.stringify(localized.name);
+const messageTemplateJson = JSON.stringify(t(locale, 'whatsapp.productMessage'));
+const noColorMessageJson = JSON.stringify(
+  productMessage(localized.name, undefined, locale),
+);
+
+// Build a colorId → image path map from the product's image + gallery.
+// The first color (image) is the default; gallery colors map in order.
+const colorImagePairsJson = JSON.stringify(
+  product.colorIds
+    .map((id, i) => {
+      const path =
+        i === 0 ? product.image : product.gallery?.[i - 1] ?? null;
+      return [id, path];
+    })
+    .filter((pair) => pair[1] !== null),
+);
+
+const colorCtaScript = `
+(function () {
+  var cta = document.querySelector('[data-wa-cta]');
+  var radios = Array.prototype.slice.call(
+    document.querySelectorAll('input[name="product-color"]'),
+  );
+  var base = ${JSON.stringify(waBaseUrl)};
+  var colorPairs = ${colorPairsJson};
+  var productName = ${productNameJson};
+  var colorImages = ${colorImagePairsJson};
+  var messageTemplate = ${messageTemplateJson};
+  var noColorMessage = ${noColorMessageJson};
+
+  var idToName = {};
+  for (var i = 0; i < colorPairs.length; i++) {
+    idToName[colorPairs[i][0]] = colorPairs[i][1];
+  }
+
+  var idToImage = {};
+  for (var m = 0; m < colorImages.length; m++) {
+    idToImage[colorImages[m][0]] = colorImages[m][1];
+  }
+
+  var mainImg = document.querySelector('img[data-product-main]');
+
+  function updateImage(colorId) {
+    if (!mainImg) return;
+    var src = idToImage[colorId];
+    if (src) mainImg.src = src;
+  }
+
+  function buildMessage(color) {
+    if (!color) return noColorMessage;
+    return messageTemplate
+      .split('{product}')
+      .join(productName)
+      .split('{color}')
+      .join(color);
+  }
+
+  // Gallery thumbnails (viewing angles for the same product).
+  var thumbs = Array.prototype.slice.call(
+    document.querySelectorAll('[data-gallery-thumb]'),
+  );
+  for (var t = 0; t < thumbs.length; t++) {
+    thumbs[t].addEventListener('click', function (e) {
+      e.preventDefault();
+      var src = this.getAttribute('data-src');
+      if (!src || !mainImg) return;
+      mainImg.src = src;
+      for (var s = 0; s < thumbs.length; s++) {
+        thumbs[s].classList.remove('is-active');
+        thumbs[s].removeAttribute('aria-current');
+      }
+      this.classList.add('is-active');
+      this.setAttribute('aria-current', 'true');
+    });
+  }
+
+  function refresh() {
+    var selected = null;
+    for (var j = 0; j < radios.length; j++) {
+      if (radios[j].checked) { selected = radios[j]; break; }
+    }
+
+    // Swap the product image to match the selected color.
+    if (selected) {
+      updateImage(selected.value);
+    } else if (mainImg && Object.keys(idToImage).length > 0) {
+      // No color selected — show the default (first) image.
+      var firstKey = colorImages[0] ? colorImages[0][0] : null;
+      if (firstKey) updateImage(firstKey);
+    }
+
+    // Refresh the WhatsApp CTA.
+    if (cta && base) {
+      var selectedName = selected ? idToName[selected.value] : undefined;
+      cta.href = base + '?text=' + encodeURIComponent(buildMessage(selectedName));
+    }
+  }
+
+  for (var k = 0; k < radios.length; k++) {
+    radios[k].addEventListener('change', refresh);
+  }
+  refresh();
+})();
+`;
+---
+
+<Layout meta={pageMeta} locale={locale} bodyClass="page-product">
+  <article class="section" aria-labelledby="product-heading">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label={t(locale, 'nav.breadcrumb')}>
+        <a href={localePath('/', locale)}>{t(locale, 'productPage.breadcrumbHome')}</a>
+        <span aria-hidden="true">/</span>
+        <a href={localePath(`/shop/${product.category}`, locale)}>{category.plural}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page" dir="auto">{localized.name}</span>
+      </nav>
+
+      <div class="product-detail">
+        <!-- Image -->
+        <div class="product-detail-media" data-product-media>
+          <div class="product-detail-frame">
+            <img
+              src={product.image}
+              alt={fill(t(locale, 'product.imageAlt'), { name: localized.name })}
+              width="1200"
+              height="1600"
+              fetchpriority="high"
+              data-product-main
+              class="product-detail-main"
+            />
+          </div>
+          {showGallery && (
+            <div class="product-gallery" data-product-gallery>
+              {gallery.map((src, i) => (
+                <button
+                  type="button"
+                  class={`product-gallery-thumb${i === 0 ? ' is-active' : ''}`}
+                  data-gallery-thumb
+                  data-src={src}
+                  aria-label={fill(t(locale, 'product.galleryAria'), {
+                    name: localized.name,
+                    index: String(i + 1),
+                    total: String(gallery.length),
+                  })}
+                  aria-current={i === 0 ? 'true' : undefined}
+                >
+                  <img
+                    src={src}
+                    alt=""
+                    width="60"
+                    height="80"
+                    loading="lazy"
+                    decoding="async"
+                    class="product-gallery-thumb-img"
+                  />
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <!-- Details -->
+        <div class="product-detail-body">
+          <span class="badge product-detail-category">{badgeMeta.name}</span>
+          <h1 id="product-heading" dir="auto">{localized.name}</h1>
+          {localized.type && (
+            <p class="product-detail-type muted">
+              {t(locale, 'productPage.type')} {localized.type}
+            </p>
+          )}
+
+          <p class="product-detail-desc" dir="auto">{localized.shortDescription}</p>
+          {localized.description && (
+            <p class="product-detail-desc product-detail-desc-long" dir="auto">
+              {localized.description}
+            </p>
+          )}
+
+          {localized.availabilityLabel && (
+            <p class="product-detail-availability">
+              <span class="badge">{localized.availabilityLabel}</span>
+            </p>
+          )}
+
+          {product.price !== undefined && product.currency && (
+            <p class="product-detail-price">
+              <strong>
+                {product.currency} {product.price.toLocaleString()}
+              </strong>
+            </p>
+          )}
+
+          <!-- Color selection -->
+          <ColorSwatches
+            colors={colors}
+            productName={localized.name}
+            locale={locale}
+          />
+
+          <!-- CTA -->
+          <div class="product-detail-actions" data-product-name={localized.name}>
+            {whatsapp && (
+              <a
+                href={whatsapp}
+                data-wa-cta
+                {...externalLinkAttrs()}
+                class="btn btn-whatsapp btn-block"
+              >
+                {t(locale, 'productPage.whatsapp')}
+              </a>
+            )}
+            {generalWhatsapp && (
+              <a
+                href={generalWhatsapp}
+                {...externalLinkAttrs()}
+                class="btn btn-ghost btn-block"
+              >
+                {t(locale, 'productPage.askQuestion')}
+              </a>
+            )}
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <script set:html={colorCtaScript} />
+
+  <!-- Related products -->
+  {(() => {
+    const related = byCategory(products, product.category).filter(
+      (p) =>
+        p.slug !== product.slug &&
+        (!product.subcategory || p.subcategory === product.subcategory),
+    );
+    if (related.length === 0) return null;
+    const relatedMeta = subcategory ?? category;
+    const relatedPlural =
+      locale === 'en' ? relatedMeta.plural.toLowerCase() : relatedMeta.plural;
+    return (
+      <section class="section related-section" aria-labelledby="related-heading">
+        <div class="container">
+          <h2 id="related-heading" class="section-heading">
+            {fill(t(locale, 'productPage.more'), { plural: relatedPlural })}
+          </h2>
+          <div class="related-grid">
+            {related.map((p) => {
+              const localizedRelated = localizedProduct(p, locale);
+              return (
+                <a
+                  href={localePath(`/products/${p.slug}`, locale)}
+                  class="related-card"
+                >
+                  <img
+                    src={p.image}
+                    alt={fill(t(locale, 'product.imageAlt'), {
+                      name: localizedRelated.name,
+                    })}
+                    width="1200"
+                    height="1600"
+                    loading="lazy"
+                    class="related-card-img"
+                  />
+                  <span class="related-name" dir="auto">
+                    {localizedRelated.name}
+                  </span>
+                </a>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+    );
+  })()}
+</Layout>
+
+<style>
+  .breadcrumbs {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    font-size: 0.88rem;
+    margin-bottom: var(--space-5);
+    color: var(--muted);
+  }
+
+  .breadcrumbs a {
+    color: var(--wine);
+  }
+
+  .product-detail {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-5);
+  }
+
+  @media (min-width: 760px) {
+    .product-detail {
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-7);
+    }
+  }
+
+  .product-detail-media {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .product-detail-frame {
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: var(--surface-soft);
+    border: 1px solid var(--line);
+  }
+
+  .product-detail-main {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 4;
+    object-fit: contain;
+    background: var(--surface-soft);
+  }
+
+  .product-gallery {
+    display: flex;
+    gap: var(--space-2);
+    overflow-x: auto;
+    padding-bottom: 2px;
+  }
+
+  .product-gallery-thumb {
+    flex: 0 0 auto;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--white);
+    cursor: pointer;
+    line-height: 0;
+    transition: border-color 0.12s ease, box-shadow 0.12s ease;
+  }
+
+  .product-gallery-thumb:hover,
+  .product-gallery-thumb:focus-visible {
+    border-color: var(--wine);
+  }
+
+  .product-gallery-thumb.is-active {
+    border-color: var(--wine);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--wine) 35%, transparent);
+  }
+
+  .product-gallery-thumb-img {
+    display: block;
+    width: 60px;
+    height: 80px;
+    aspect-ratio: 3 / 4;
+    object-fit: contain;
+    background: var(--surface-soft);
+    border-radius: calc(var(--radius-sm) - 1px);
+  }
+
+  .product-detail-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .product-detail-category {
+    align-self: flex-start;
+  }
+
+  .product-detail-type {
+    font-size: 0.92rem;
+  }
+
+  .product-detail-desc {
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+
+  .product-detail-desc-long {
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+
+  .product-detail-availability {
+    display: flex;
+    align-items: center;
+  }
+
+  .product-detail-price {
+    font-size: 1.25rem;
+    color: var(--wine);
+  }
+
+  .product-detail-actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    margin-top: var(--space-2);
+  }
+
+  @media (min-width: 480px) {
+    .product-detail-actions {
+      flex-direction: row;
+    }
+
+    .product-detail-actions .btn {
+      flex: 1;
+    }
+  }
+
+  .product-detail-note {
+    margin-top: var(--space-3);
+  }
+
+  .related-section {
+    background: var(--surface-soft);
+    border-top: 1px solid var(--line);
+  }
+
+  .related-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-3);
+  }
+
+  @media (min-width: 480px) {
+    .related-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 760px) {
+    .related-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .related-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-3);
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    transition: box-shadow 0.12s ease, transform 0.12s ease;
+    color: inherit;
+  }
+
+  .related-card:hover,
+  .related-card:focus-visible {
+    box-shadow: var(--shadow-sm);
+    transform: translateY(-2px);
+    color: inherit;
+  }
+
+  .related-card-img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    object-fit: contain;
+    background: var(--surface-soft);
+    border-radius: var(--radius-sm);
+  }
+
+  .related-name {
+    font-weight: 600;
+    color: var(--wine);
+    font-size: 0.95rem;
+  }
+</style>

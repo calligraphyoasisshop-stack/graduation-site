@@ -101,6 +101,7 @@ export function head(meta: PageMeta): string {
     `<meta name="description" content="${htmlAttr(description)}" />`,
     `<meta name="theme-color" content="#801835" />`,
     `<link rel="icon" href="/favicon.svg" type="image/svg+xml" />`,
+    `<link rel="apple-touch-icon" href="/apple-touch-icon.png" />`,
   ];
   if (url) {
     tags.push(`<link rel="canonical" href="${url}" />`);

@@ -15,6 +15,9 @@ export const colors: Color[] = [
   { id: 'burgundy', name: 'Burgundy', hex: '#6E1F2E', nameAr: 'عنّابي' },
   { id: 'crimson', name: 'Crimson', hex: '#A32035', nameAr: 'قرمزي' },
   { id: 'forest', name: 'Forest Green', hex: '#2F4B2F', nameAr: 'أخضر غابي' },
+  { id: 'pink', name: 'Pink', hex: '#D4C4CC', nameAr: 'زهر' },
+  { id: 'dusty-pink', name: 'Dusty Pink', hex: '#A898A2', nameAr: 'زهر مغبر' },
+  { id: 'sage', name: 'Sage', hex: '#93A0A1', nameAr: 'أخضر رمادي' },
 ];
 
 const byId = new Map<string, Color>(colors.map((c) => [c.id, c]));

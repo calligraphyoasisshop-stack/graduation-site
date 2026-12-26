@@ -1,0 +1,12 @@
+# Retired top-level cap sub-categories now live under /shop/caps.
+/shop/cap-crepe /en/shop/caps 301
+/shop/cap-velvet /en/shop/caps 301
+/en/shop/cap-crepe /en/shop/caps 301
+/en/shop/cap-velvet /en/shop/caps 301
+/ar/shop/cap-crepe /ar/shop/caps 301
+/ar/shop/cap-velvet /ar/shop/caps 301
+
+# Legacy unprefixed English URLs (pre-i18n) → canonical /en/ pages.
+# 301 redirects keep existing shared links working without duplicate content.
+/shop/* /en/shop/:splat 301
+/products/* /en/products/:splat 301

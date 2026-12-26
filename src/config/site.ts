@@ -5,13 +5,8 @@
 // contact details, social links and branding in ONE place. Components never
 // hardcode these values.
 //
-// PLACEHOLDERS — replace before public launch:
-//   - SITE_ORIGIN        : use the real deployment origin
-//   - site.facebook      : real Facebook page URL
-// ---------------------------------------------------------------------------
-
 /** Absolute origin of the deployed site (no trailing slash). */
-export const SITE_ORIGIN = 'https://yara-embroidery.example.com';
+export const SITE_ORIGIN = 'https://yaraembroidery.com';
 
 export interface SocialLink {
   /** Public URL of the social profile/page. */
@@ -55,7 +50,7 @@ export const site: SiteConfig = {
     url: 'https://www.instagram.com/yaraembroiderymagic/',
   },
   facebook: {
-    url: 'https://www.facebook.com/yaraembroidery',
+    url: 'https://www.facebook.com/people/Yaras-Embroidery-Magic',
   },
   // email: 'hello@example.com',
   // location: 'Sana\u2019a, Yemen',
