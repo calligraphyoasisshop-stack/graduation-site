@@ -101,25 +101,29 @@ const ctaPlural = locale === 'en' ? localized.plural.toLowerCase() : localized.p
         </div>
       )}
 
-      {subcategoryGroups.map((group) => (
-        <section
-          class="cap-group"
-          aria-labelledby={`heading-${group.slug}`}
-          id={group.slug}
-        >
-          <div class="cap-group-header">
-            <h2 id={`heading-${group.slug}`} class="section-heading">
-              {group.meta.plural}
-            </h2>
-            <p class="muted">{group.meta.blurb}</p>
-          </div>
-          <div class="product-grid">
-            {group.items.map((p) => (
-              <ProductCard product={p} locale={locale} />
-            ))}
-          </div>
-        </section>
-      ))}
+      {subcategoryGroups.length > 0 && (
+        <div class="cap-groups">
+          {subcategoryGroups.map((group) => (
+            <section
+              class="cap-group"
+              aria-labelledby={`heading-${group.slug}`}
+              id={group.slug}
+            >
+              <div class="cap-group-header">
+                <h2 id={`heading-${group.slug}`} class="section-heading">
+                  {group.meta.plural}
+                </h2>
+                <p class="muted">{group.meta.blurb}</p>
+              </div>
+              <div class="product-grid">
+                {group.items.map((p) => (
+                  <ProductCard product={p} locale={locale} />
+                ))}
+              </div>
+            </section>
+          ))}
+        </div>
+      )}
     </div>
   </section>
 
@@ -194,9 +198,21 @@ const ctaPlural = locale === 'en' ? localized.plural.toLowerCase() : localized.p
     color: #fff;
   }
 
-  .product-grid + .cap-group,
-  .cap-group + .cap-group {
+  .cap-groups {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-6);
+  }
+
+  .product-grid + .cap-groups {
     margin-top: var(--space-7);
+  }
+
+  @media (min-width: 700px) {
+    .cap-groups {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+    }
   }
 
   .cap-group-header {
