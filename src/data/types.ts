@@ -133,6 +133,11 @@ export interface Product {
   gallery?: string[];
   /** Ids of colors available for this product (must exist in the catalogue). */
   colorIds: string[];
+  /**
+   * Optional per-color representative photo (color id → root-relative path),
+   * used by the product page to show a photo of the selected color.
+   */
+  colorImages?: Record<string, string>;
   price?: number;
   currency?: string;
   featured?: boolean;

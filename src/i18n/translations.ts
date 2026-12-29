@@ -405,9 +405,9 @@ export interface LocaleAlternate {
  * Build the hreflang alternate set (en + ar) for a site path as absolute,
  * locale-prefixed URLs.
  *
- *   localeAlternates('/products/stole-velvet-black') =>
- *     [{ locale: 'en', url: 'https://origin/en/products/stole-velvet-black' },
- *      { locale: 'ar', url: 'https://origin/ar/products/stole-velvet-black' }]
+ *   localeAlternates('/products/stole-velvet') =>
+ *     [{ locale: 'en', url: 'https://origin/en/products/stole-velvet' },
+ *      { locale: 'ar', url: 'https://origin/ar/products/stole-velvet' }]
  */
 export function localeAlternates(path: string): LocaleAlternate[] {
   return locales.map((locale) => ({

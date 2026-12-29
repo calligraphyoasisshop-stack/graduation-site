@@ -5,10 +5,13 @@
 //
 //   stole-<fabric>-<color>-N.jpeg
 //
-// - the base name (without the numeric suffix) identifies one product
-// - the first image is the primary; every other `-N` variant joins that
-//   product's gallery
-// - the index suffix `-N` is always present, even for single-photo products
+// - one product per fabric (velvet / satin / crepe), regardless of color
+// - every color the fabric appears in becomes a selectable `colorIds` entry
+// - all photos of that fabric join the product's gallery, ordered by
+//   (color, index suffix); the first photo is the primary image
+// - the index suffix `-N` is always present, even for single-photo colors
+// - `colorImages` maps each color id to a representative photo of that color
+//   so the product page can show the right picture when a color is selected
 //
 // Catalogue images are the originals from `public/images/products/`.
 // ---------------------------------------------------------------------------
@@ -112,12 +115,12 @@ const TEXT = {
   },
 } as const;
 
-type Locale = 'en' | 'ar';
 type Fabric = 'crepe' | 'satin' | 'velvet';
 
 interface ParsedImage {
   fabric: Fabric;
   colorName: string;
+  colorId: string;
   suffix: number;
   file: string;
 }
@@ -128,56 +131,98 @@ function parseImageName(name: string): ParsedImage | null {
   const fabric = (match[2] ?? '').toLowerCase() as Fabric;
   if (!FABRIC[fabric]) return null;
   const colorName = (match[3] ?? '').toLowerCase();
+  const colorId = COLOR_BY_NAME[colorName];
+  if (!colorId) return null; // known palette only — never invent colors
   return {
     fabric,
     colorName,
+    colorId,
     suffix: match[4] ? Number(match[4]) : 1,
     file: name,
   };
 }
 
-/**
- * Stole slugs surfaced on the home-page "Featured styles" grid.
- * (Velvet Black ≈ old `velvet-stole`, Satin Royal-Blue ≈ old `satin-stole`.)
- */
-const FEATURED_SLUGS = new Set(['stole-velvet-black', 'stole-satin-royal-blue']);
+// Order of the fabric products in the catalogue (velvet first).
+const FABRIC_ORDER: Fabric[] = ['velvet', 'satin', 'crepe'];
+
+// Reuse the shared palette entries as the canonical per-color sort order so
+// color swatches line up across products.
+const PALETTE_ORDER: string[] = [
+  'black',
+  'burgundy',
+  'navy',
+  'royal-blue',
+  'pink',
+  'dusty-pink',
+  'forest',
+  'ivory',
+  'gold',
+];
+
+function paletteRank(id: string): number {
+  const rank = PALETTE_ORDER.indexOf(id);
+  return rank === -1 ? PALETTE_ORDER.length : rank;
+}
 
 /**
- * Group raw filenames into one product per `<fabric>-<color>` pair, where the
- * color is the *resolved palette id* (so a `burgandy` filename typo lands in
- * the same group as `burgundy`). Primary = lowest suffix; the rest become the
- * product's gallery.
+ * Stole slugs surfaced on the home-page "Featured styles" grid
+ * (velvet ≈ old `velvet-stole`, satin ≈ old `satin-stole`).
+ */
+const FEATURED_SLUGS = new Set(['stole-velvet', 'stole-satin']);
+
+/**
+ * Group raw filenames into one product per fabric. Each product lists every
+ * resolved palette color the fabric appears in and bundles all of the
+ * fabric's photos into a gallery, ordered by (color, index suffix).
+ * `colorImages` maps each color id to the first photo of that color.
  */
 function deriveProducts(images: string[]): Product[] {
-  const groups = new Map<string, { colorId: string; images: ParsedImage[] }>();
+  const groups = new Map<Fabric, Map<string, ParsedImage[]>>();
   for (const image of images) {
     const parsed = parseImageName(image);
     if (!parsed) continue;
-    const colorId = COLOR_BY_NAME[parsed.colorName];
-    if (!colorId) continue; // known palette only — never invent colors
-    const key = `${parsed.fabric}-${colorId}`;
-    const entry = groups.get(key) ?? { colorId, images: [] };
-    entry.images.push(parsed);
-    groups.set(key, entry);
+    const byColor = groups.get(parsed.fabric) ?? new Map<string, ParsedImage[]>();
+    const photos = byColor.get(parsed.colorId) ?? [];
+    photos.push(parsed);
+    byColor.set(parsed.colorId, photos);
+    groups.set(parsed.fabric, byColor);
   }
 
   const products: Product[] = [];
-  for (const [key, entry] of groups) {
-    if (entry.images.length === 0) continue;
-    const ordered = [...entry.images].sort((a, b) => a.suffix - b.suffix);
-    const first = ordered[0];
+  for (const fabric of FABRIC_ORDER) {
+    const byColor = groups.get(fabric);
+    if (!byColor || byColor.size === 0) continue;
+
+    // Colors in palette order (ties/dupes impossible — one group per color id).
+    const colorIds = [...byColor.keys()].sort(
+      (a, b) => paletteRank(a) - paletteRank(b) || a.localeCompare(b),
+    );
+
+    // All photos of the fabric, ordered by (color, suffix) for a stable gallery.
+    const allPhotos: ParsedImage[] = [];
+    for (const colorId of colorIds) {
+      for (const photo of [...(byColor.get(colorId) ?? [])].sort((a, b) => a.suffix - b.suffix)) {
+        allPhotos.push(photo);
+      }
+    }
+    const first = allPhotos[0];
     if (!first) continue;
-    const fabric = first.fabric;
-    const colorId = entry.colorId;
-    const colorEn = (TEXT.color.en as Record<string, string>)[colorId];
-    const colorAr = (TEXT.color.ar as Record<string, string>)[colorId];
-    if (!colorEn || !colorAr) continue;
-    const imageNames = ordered.map((o) => o.file.replace(/\.jpeg$/i, ''));
+
+    // First photo of each color, for the product page's color→image swap.
+    const colorImages: Record<string, string> = {};
+    for (const colorId of colorIds) {
+      const photos = byColor.get(colorId) ?? [];
+      const representative = [...photos].sort((a, b) => a.suffix - b.suffix)[0];
+      if (representative) colorImages[colorId] = assetPath(`images/products/${representative.file}`);
+    }
+
+    const imageNames = allPhotos.map((o) => o.file.replace(/\.jpeg$/i, ''));
+    const slug = `stole-${fabric}`;
 
     products.push({
-      slug: `stole-${key}`,
-      name: `Stole — ${TEXT.type.en[fabric]} ${colorEn}`,
-      nameAr: `شال ${TEXT.type.ar[fabric]} ${colorAr}`,
+      slug,
+      name: `Stole — ${TEXT.type.en[fabric]}`,
+      nameAr: `شال ${TEXT.type.ar[fabric]}`,
       category: 'stoles',
       type: TEXT.type.en[fabric],
       typeAr: TEXT.type.ar[fabric],
@@ -185,32 +230,19 @@ function deriveProducts(images: string[]): Product[] {
       shortDescriptionAr: TEXT.description.ar[fabric],
       image: assetPath(`images/products/${imageNames[0]}.jpeg`),
       gallery: imageNames.slice(1).map((n) => assetPath(`images/products/${n}.jpeg`)),
-      colorIds: [colorId],
-      featured: FEATURED_SLUGS.has(`stole-${key}`),
+      colorIds,
+      colorImages,
+      featured: FEATURED_SLUGS.has(slug),
       availabilityLabel: 'Sample',
       availabilityLabelAr: 'عيّنة',
     });
   }
 
-  return products.sort((a, b) => a.slug.localeCompare(b.slug));
+  return products;
 }
 
 /**
- * The graduation stole catalogue, one product per fabric/color pair derived
- * from the source images. See the file header for the naming convention.
+ * The graduation stole catalogue — one product per fabric derived from the
+ * source images. See the file header for the naming convention.
  */
 export const stoleProducts: Product[] = deriveProducts(SOURCE_IMAGES);
-
-/**
- * The localized display name of a stole product's color, derived from its
- * filename color segment (falls back to the product name).
- */
-export function stoleColorName(product: Product, locale: Locale): string {
-  const colorId = product.colorIds[0];
-  if (colorId) {
-    const table = (locale === 'ar' ? TEXT.color.ar : TEXT.color.en) as Record<string, string>;
-    const label = table[colorId];
-    if (label) return label;
-  }
-  return locale === 'ar' ? (product.nameAr ?? product.name) : product.name;
-}

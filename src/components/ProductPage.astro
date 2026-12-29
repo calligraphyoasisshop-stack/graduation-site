@@ -73,13 +73,14 @@ const noColorMessageJson = JSON.stringify(
   productMessage(localized.name, undefined, locale),
 );
 
-// Build a colorId → image path map from the product's image + gallery.
-// The first color (image) is the default; gallery colors map in order.
+// Build a colorId → image path map. Multi-color products carry a
+// per-color representative photo (`colorImages`) — use it so the selected
+// color shows a photo of that color. Single-color products fall back to the
+// product's primary image.
 const colorImagePairsJson = JSON.stringify(
   product.colorIds
-    .map((id, i) => {
-      const path =
-        i === 0 ? product.image : product.gallery?.[i - 1] ?? null;
+    .map((id) => {
+      const path = product.colorImages?.[id] ?? (product.colorIds.length === 1 ? product.image : null);
       return [id, path];
     })
     .filter((pair) => pair[1] !== null),

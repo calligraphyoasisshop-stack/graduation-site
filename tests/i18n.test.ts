@@ -330,8 +330,8 @@ describe('Built site — bilingual trees (when build output is present)', () => 
     expect(homeAr).toMatch(/<html[^>]*lang="ar"[^>]*dir="rtl"/);
     const shopEn = readBuilt('en/shop/caps/index.html')!;
     const shopAr = readBuilt('ar/shop/caps/index.html')!;
-    const productEn = readBuilt('en/products/cap-crepe-black/index.html')!;
-    const productAr = readBuilt('ar/products/cap-crepe-black/index.html')!;
+    const productEn = readBuilt('en/products/cap-crepe/index.html')!;
+    const productAr = readBuilt('ar/products/cap-crepe/index.html')!;
     const notFoundEn = readBuilt('en/404.html')!;
     const notFoundAr = readBuilt('ar/404.html')!;
     expect(shopEn).toMatch(/<html[^>]*lang="en"[^>]*dir="ltr"/);
@@ -356,8 +356,8 @@ describe('Built site — bilingual trees (when build output is present)', () => 
       expect(shopAr, sub).toContain(CAP_SUBCATEGORY_META[sub].pluralAr!);
     }
 
-    const productAr = readBuilt('ar/products/cap-crepe-black/index.html')!;
-    const product = products.find((p) => p.slug === 'cap-crepe-black')!;
+    const productAr = readBuilt('ar/products/stole-velvet/index.html')!;
+    const product = products.find((p) => p.slug === 'stole-velvet')!;
     expect(productAr).toContain(localizedProduct(product, 'ar').name);
     expect(productAr).toContain(t('ar', 'colors.legend'));
     expect(productAr).toContain(t('ar', 'productPage.whatsapp'));
@@ -383,8 +383,8 @@ describe('Built site — bilingual trees (when build output is present)', () => 
       expect(shopEn, sub).toContain(CAP_SUBCATEGORY_META[sub].plural);
     }
 
-    const productEn = readBuilt('en/products/cap-crepe-black/index.html')!;
-    const product = products.find((p) => p.slug === 'cap-crepe-black')!;
+    const productEn = readBuilt('en/products/cap-crepe/index.html')!;
+    const product = products.find((p) => p.slug === 'cap-crepe')!;
     expect(productEn).toContain(product.name);
     expect(productEn).toContain(t('en', 'colors.legend'));
     expect(productEn).toContain(t('en', 'productPage.whatsapp'));
@@ -419,10 +419,10 @@ describe('Built site — bilingual trees (when build output is present)', () => 
     expect(shopEn).toContain('href="/ar/shop/caps"');
     expect(shopAr).toContain('href="/en/shop/caps"');
 
-    const productEn = readBuilt('en/products/cap-crepe-black/index.html')!;
-    const productAr = readBuilt('ar/products/cap-crepe-black/index.html')!;
-    expect(productEn).toContain('href="/ar/products/cap-crepe-black"');
-    expect(productAr).toContain('href="/en/products/cap-crepe-black"');
+    const productEn = readBuilt('en/products/cap-crepe/index.html')!;
+    const productAr = readBuilt('ar/products/cap-crepe/index.html')!;
+    expect(productEn).toContain('href="/ar/products/cap-crepe"');
+    expect(productAr).toContain('href="/en/products/cap-crepe"');
 
     // A 404 falls back to the localized homepage rather than a missing path.
     const notFoundAr = readBuilt('ar/404.html')!;
@@ -484,14 +484,14 @@ describe('Built site — bilingual trees (when build output is present)', () => 
       '<link rel="canonical" href="https://yaraembroidery.com/ar/shop/caps" />',
     );
 
-    const product = products.find((p) => p.slug === 'cap-crepe-black')!;
-    const productAr = readBuilt('ar/products/cap-crepe-black/index.html')!;
+    const product = products.find((p) => p.slug === 'cap-crepe')!;
+    const productAr = readBuilt('ar/products/cap-crepe/index.html')!;
     expect(productAr).toContain(
       `<title>${localizedProduct(product, 'ar').name} — ${t('ar', 'site.name')}</title>`,
     );
     expect(productAr).toContain(`content="${localizedProduct(product, 'ar').shortDescription}"`);
     expect(productAr).toContain(
-      '<link rel="canonical" href="https://yaraembroidery.com/ar/products/cap-crepe-black" />',
+      '<link rel="canonical" href="https://yaraembroidery.com/ar/products/cap-crepe" />',
     );
     const notFoundAr = readBuilt('ar/404.html')!;
     expect(notFoundAr).toContain(`<title>${t('ar', 'notFound.metaTitle')} — ${t('ar', 'site.name')}</title>`);

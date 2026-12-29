@@ -124,7 +124,7 @@ describe('product data (sample catalogue)', () => {
   });
 
   it('finds a product by slug', () => {
-    expect(findBySlug(products, 'stole-velvet-black')?.name).toBe('Stole — Velvet Black');
+    expect(findBySlug(products, 'stole-velvet')?.name).toBe('Stole — Velvet');
     expect(findBySlug(products, 'nope')).toBeUndefined();
   });
 

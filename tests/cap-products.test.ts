@@ -2,14 +2,15 @@
 // Graduation cap catalogue data tests.
 //
 // Pins down the contract for `capProducts` (src/data/capProducts.ts):
-//   1. Every source `cap-*.jpeg` in public/images/products/ maps to exactly
-//      one product per `<fabric>-<color>` base name (no invented products).
-//   2. `-N` filename suffixes join the same product: the first image is the
-//      primary, the rest form the gallery.
+//   1. One product per fabric: a single `cap-velvet` and a single `cap-crepe`
+//      (no invented products).
+//   2. Every color the fabric appears in becomes a selectable `colorIds`
+//      entry; every photo of the fabric joins its gallery, ordered by
+//      (color, index suffix); the first photo is the primary image.
 //   3. Fabric maps to a sub-category under the single `caps` category:
 //      crepe -> cap-crepe, velvet -> cap-velvet; product.category is `caps`.
-//   4. Colors resolve to the shared palette (darkblue -> navy) and the
-//      product exposes its color via `colorIds`.
+//   4. Colors resolve to the shared palette (darkblue -> navy, burgandy typo
+//      -> burgundy) and `colorImages` carries a per-color representative photo.
 //   5. Catalogue images are the 3:4 originals under
 //      `public/images/products/`, every cap source image being exactly
 //      1200x1600 (3:4) on disk.
@@ -93,22 +94,15 @@ describe('cap catalogue — source image inventory', () => {
 });
 
 describe('cap catalogue — product derivation', () => {
-  it('derives one product per fabric/color pair (7 products)', () => {
-    expect(capProducts).toHaveLength(7);
+  it('derives one product per fabric (Velvet Cap and Crepe Cap)', () => {
+    expect(capProducts).toHaveLength(2);
     const slugs = capProducts.map((p) => p.slug);
-    expect(slugs).toEqual([
-      'cap-crepe-black',
-      'cap-crepe-dusty-pink',
-      'cap-crepe-pink',
-      'cap-crepe-sage',
-      'cap-velvet-black',
-      'cap-velvet-burgundy',
-      'cap-velvet-navy',
-    ]);
+    expect(slugs).toEqual(['cap-velvet', 'cap-crepe']);
+    expect(capProducts.find((p) => p.slug === 'cap-velvet')?.name).toBe('Velvet Cap');
+    expect(capProducts.find((p) => p.slug === 'cap-crepe')?.name).toBe('Crepe Cap');
   });
 
   it('grouping contract: each source image lands in exactly one product', () => {
-    const bySlug = new Map(capProducts.map((p) => [p.slug, p]));
     const referenced = new Set<string>();
     for (const p of capProducts) {
       referenced.add(p.image.split('/').pop()!.replace(/\.jpeg$/i, ''));
@@ -121,44 +115,37 @@ describe('cap catalogue — product derivation', () => {
       EXPECTED_SOURCE_IMAGES.map((f) => f.replace(/\.jpeg$/i, '')),
     );
     expect(referenced).toEqual(sourceNames);
-    void bySlug;
   });
 
-  it('numeric suffixes: first image is primary, the rest are the gallery', () => {
-    const crepeBlack = capProducts.find((p) => p.slug === 'cap-crepe-black')!;
-    expect(crepeBlack.image.endsWith('cap-crepe-black-1.jpeg')).toBe(true);
-    expect(crepeBlack.gallery).toEqual([
+  it('bundles all photos of the fabric: primary + gallery ordered by (color, suffix)', () => {
+    const crepe = capProducts.find((p) => p.slug === 'cap-crepe')!;
+    // Primary is the first black photo (black sorts first in the cap palette).
+    expect(crepe.image).toBe('/images/products/cap-crepe-black-1.jpeg');
+    expect(crepe.gallery).toEqual([
       '/images/products/cap-crepe-black-2.jpeg',
       '/images/products/cap-crepe-black-3.jpeg',
       '/images/products/cap-crepe-black-4.jpeg',
       '/images/products/cap-crepe-black-5.jpeg',
       '/images/products/cap-crepe-black-6.jpeg',
       '/images/products/cap-crepe-black-7.jpeg',
+      '/images/products/cap-crepe-pink-1.jpeg',
+      '/images/products/cap-crepe-dusty-pink-1.jpeg',
+      '/images/products/cap-crepe-sage-1.jpeg',
     ]);
 
-    const velvetBlack = capProducts.find((p) => p.slug === 'cap-velvet-black')!;
-    expect(velvetBlack.image.endsWith('cap-velvet-black-1.jpeg')).toBe(true);
-    expect(velvetBlack.gallery).toEqual([
+    const velvet = capProducts.find((p) => p.slug === 'cap-velvet')!;
+    expect(velvet.image).toBe('/images/products/cap-velvet-black-1.jpeg');
+    expect(velvet.gallery).toEqual([
       '/images/products/cap-velvet-black-2.jpeg',
       '/images/products/cap-velvet-black-3.jpeg',
       '/images/products/cap-velvet-black-4.jpeg',
       '/images/products/cap-velvet-black-5.jpeg',
-    ]);
-
-    // The `burgandy-2` / `burgandy-3` variants join the `cap-velvet-burgundy`
-    // product's gallery (typo filename, same color).
-    const velvetBurgundy = capProducts.find((p) => p.slug === 'cap-velvet-burgundy')!;
-    expect(velvetBurgundy.image.endsWith('cap-velvet-burgundy-1.jpeg')).toBe(true);
-    expect(velvetBurgundy.gallery).toEqual([
+      // `burgandy` filename typo reuses the same burgundy color.
+      '/images/products/cap-velvet-burgundy-1.jpeg',
       '/images/products/cap-velvet-burgandy-2.jpeg',
       '/images/products/cap-velvet-burgandy-3.jpeg',
+      '/images/products/cap-velvet-darkblue-1.jpeg',
     ]);
-
-    // Single-image products have no (empty) gallery.
-    for (const slug of ['cap-crepe-dusty-pink', 'cap-crepe-pink', 'cap-crepe-sage', 'cap-velvet-navy']) {
-      const p = capProducts.find((q) => q.slug === slug)!;
-      expect(p.gallery ?? []).toHaveLength(0);
-    }
   });
 
   it('fabric maps to the right cap sub-category under caps', () => {
@@ -169,27 +156,48 @@ describe('cap catalogue — product derivation', () => {
       if (fabric === 'crepe') expect(p.subcategory).toBe('cap-crepe');
       else expect(p.subcategory).toBe('cap-velvet');
     }
-    expect(capProductsByCategory('cap-crepe')).toHaveLength(4);
-    expect(capProductsByCategory('cap-velvet')).toHaveLength(3);
+    // One product per sub-category.
+    expect(capProductsByCategory('cap-crepe')).toHaveLength(1);
+    expect(capProductsByCategory('cap-velvet')).toHaveLength(1);
   });
 
-  it('colors resolve to the shared palette; darkblue reuses navy', () => {
+  it('colors resolve to the shared palette; darkblue reuses navy, burgandy typo reuses burgundy', () => {
     const colorIds = colors.map((c) => c.id);
     const bySlug = new Map(capProducts.map((p) => [p.slug, p]));
 
     for (const p of capProducts) {
-      expect(p.colorIds).toHaveLength(1);
-      expect(colorIds).toContain(p.colorIds[0]);
+      expect(p.colorIds.length).toBeGreaterThan(0);
+      for (const id of p.colorIds) expect(colorIds).toContain(id);
     }
-    expect(bySlug.get('cap-crepe-black')!.colorIds).toEqual(['black']);
-    expect(bySlug.get('cap-crepe-dusty-pink')!.colorIds).toEqual(['dusty-pink']);
-    expect(bySlug.get('cap-crepe-pink')!.colorIds).toEqual(['pink']);
-    expect(bySlug.get('cap-crepe-sage')!.colorIds).toEqual(['sage']);
-    expect(bySlug.get('cap-velvet-burgundy')!.colorIds).toEqual(['burgundy']);
-    // `cap-velvet-darkblue.jpeg` reuses the existing `navy` palette entry.
-    expect(bySlug.get('cap-velvet-burgundy')?.colorIds).not.toEqual(['darkblue']);
-    const navyProduct = capProducts.find((p) => p.colorIds.includes('navy'));
-    expect(navyProduct).toBeTruthy();
+
+    expect(bySlug.get('cap-velvet')!.colorIds).toEqual(['black', 'burgundy', 'navy']);
+    expect(bySlug.get('cap-crepe')!.colorIds).toEqual(['black', 'pink', 'dusty-pink', 'sage']);
+
+    // `cap-velvet-darkblue-1.jpeg` reuses the existing `navy` palette entry.
+    expect(bySlug.get('cap-velvet')?.colorIds).not.toContain('darkblue');
+    // The `burgandy` filename typo never leaks into the colour ids.
+    expect(bySlug.get('cap-velvet')?.colorIds).not.toContain('burgandy');
+  });
+
+  it('colorImages maps each color to a representative photo of that color', () => {
+    const bySlug = new Map(capProducts.map((p) => [p.slug, p]));
+
+    const crepe = bySlug.get('cap-crepe')!;
+    expect(crepe.colorImages).toEqual({
+      black: '/images/products/cap-crepe-black-1.jpeg',
+      pink: '/images/products/cap-crepe-pink-1.jpeg',
+      'dusty-pink': '/images/products/cap-crepe-dusty-pink-1.jpeg',
+      sage: '/images/products/cap-crepe-sage-1.jpeg',
+    });
+    expect(Object.keys(crepe.colorImages ?? {})).toEqual(crepe.colorIds);
+
+    const velvet = bySlug.get('cap-velvet')!;
+    expect(velvet.colorImages).toEqual({
+      black: '/images/products/cap-velvet-black-1.jpeg',
+      burgundy: '/images/products/cap-velvet-burgundy-1.jpeg',
+      navy: '/images/products/cap-velvet-darkblue-1.jpeg',
+    });
+    expect(Object.keys(velvet.colorImages ?? {})).toEqual(velvet.colorIds);
   });
 
   it('slugs are unique, kebab-case, and bilingual names are non-empty', () => {
@@ -214,6 +222,10 @@ describe('cap catalogue — product derivation', () => {
         expect(g).not.toContain('/processed/');
         expect(existsSync(path.join(ROOT, 'public', g)), g).toBe(true);
       }
+      // Representative photos point at real files too.
+      for (const img of Object.values(p.colorImages ?? {})) {
+        expect(existsSync(path.join(ROOT, 'public', img)), img).toBe(true);
+      }
     }
   });
 
@@ -235,6 +247,7 @@ describe('cap catalogue — merged into the validated products array', () => {
       expect(merged!.category).toBe('caps');
       expect(merged!.subcategory).toBe(cap.subcategory);
       expect(merged!.colorIds).toEqual(cap.colorIds);
+      expect(merged!.colorImages).toEqual(cap.colorImages);
       expect(merged!.image).toBe(cap.image);
     }
   });
@@ -281,7 +294,7 @@ describe('Built catalogue pages (when build output is present)', () => {
         expect(capsAr!, `Arabic product page for ${p.slug}`).toContain(`/ar/products/${p.slug}`);
       }
     }
-    // Velvet products stay in the velvet group and crepe products in crepe.
+    // The single velvet product sits in the velvet group, crepe in crepe.
     const velvetHeading = capsEn!.indexOf('id="heading-cap-velvet"');
     const velvetImage = capsEn!.indexOf(capProductsByCategory('cap-velvet')[0]!.image);
     const crepeHeading = capsEn!.indexOf('id="heading-cap-crepe"');
@@ -298,14 +311,8 @@ describe('Built catalogue pages (when build output is present)', () => {
   });
 
   pageIt('renders the cap product page with a visible gallery', () => {
-    const p = capProducts.find((q) => q.slug === 'cap-crepe-black')!;
-    const productPath = path.join(
-      assetsDir,
-      'en',
-      'products',
-      'cap-crepe-black',
-      'index.html',
-    );
+    const p = capProducts.find((q) => q.slug === 'cap-crepe')!;
+    const productPath = path.join(assetsDir, 'en', 'products', 'cap-crepe', 'index.html');
     expect(existsSync(productPath), productPath).toBe(true);
     const html = readFileSync(productPath, 'utf-8');
     expect(html).toContain(p.image);
@@ -313,9 +320,12 @@ describe('Built catalogue pages (when build output is present)', () => {
     expect(html).toMatch(/data-product-gallery/);
     expect(html).toMatch(/data-gallery-thumb/);
     expect(html).toContain(CAP_SUBCATEGORY_META['cap-crepe'].name);
-    // Related cap products stay within the same sub-category.
-    expect(html).toContain('cap-crepe-dusty-pink');
-    expect(html).not.toContain('cap-velvet-burgundy');
+    // Each cap fabric is its own subcategory with a single product, so the
+    // related-products section is empty on cap pages (no "More caps" heading).
+    expect(html).not.toContain('related-section');
+    // No old-model per-color product URLs (only the fabric slug), excluding
+    // legitimate image filenames like cap-crepe-black-1.jpeg.
+    expect(html).not.toMatch(/\/products\/cap-crepe-[a-z-]+\/?["']/);
     // object-fit: contain lives in the extracted stylesheet.
     expect(readBuiltCss()).toMatch(/object-fit:\s*contain/);
   });
