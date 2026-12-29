@@ -351,10 +351,14 @@ describe('Built site — bilingual trees (when build output is present)', () => 
     const shopAr = readBuilt('ar/shop/caps/index.html')!;
     expect(shopAr).toContain(localizedCategoryMeta('caps', 'ar')!.plural);
     expect(shopAr).toContain(t('ar', 'shop.eyebrow'));
-    // Velvet and crepe caps are grouped under the single caps page.
-    for (const sub of CAP_SUBCATEGORIES) {
-      expect(shopAr, sub).toContain(CAP_SUBCATEGORY_META[sub].pluralAr!);
-    }
+    // Each cap fabric appears as one product; its card badges with the
+    // localized sub-category name (Velvet Caps / Crepe Caps).
+    const crepeCap = products.find((p) => p.slug === 'cap-crepe')!;
+    const velvetCap = products.find((p) => p.slug === 'cap-velvet')!;
+    expect(shopAr).toContain(localizedProduct(crepeCap, 'ar').name);
+    expect(shopAr).toContain(localizedProduct(velvetCap, 'ar').name);
+    expect(shopAr).toContain(CAP_SUBCATEGORY_META['cap-crepe'].nameAr!);
+    expect(shopAr).toContain(CAP_SUBCATEGORY_META['cap-velvet'].nameAr!);
 
     const productAr = readBuilt('ar/products/stole-velvet/index.html')!;
     const product = products.find((p) => p.slug === 'stole-velvet')!;
@@ -378,10 +382,14 @@ describe('Built site — bilingual trees (when build output is present)', () => 
     const shopEn = readBuilt('en/shop/caps/index.html')!;
     expect(shopEn).toContain(CATEGORY_META['caps'].plural);
     expect(shopEn).toContain(t('en', 'shop.eyebrow'));
-    // Velvet and crepe caps are grouped under the single caps page.
-    for (const sub of CAP_SUBCATEGORIES) {
-      expect(shopEn, sub).toContain(CAP_SUBCATEGORY_META[sub].plural);
-    }
+    // Each cap fabric appears as one product; its card badges with the
+    // sub-category name (Velvet Caps / Crepe Caps).
+    const crepeCapEn = products.find((p) => p.slug === 'cap-crepe')!;
+    const velvetCapEn = products.find((p) => p.slug === 'cap-velvet')!;
+    expect(shopEn).toContain(localizedProduct(crepeCapEn, 'en').name);
+    expect(shopEn).toContain(localizedProduct(velvetCapEn, 'en').name);
+    expect(shopEn).toContain(CAP_SUBCATEGORY_META['cap-crepe'].plural);
+    expect(shopEn).toContain(CAP_SUBCATEGORY_META['cap-velvet'].plural);
 
     const productEn = readBuilt('en/products/cap-crepe/index.html')!;
     const product = products.find((p) => p.slug === 'cap-crepe')!;

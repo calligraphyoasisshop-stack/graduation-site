@@ -282,11 +282,12 @@ describe('Built catalogue pages (when build output is present)', () => {
     expect(capsEn!).toContain(`href="/en/shop/caps"`);
   });
 
-  pageIt('groups every cap product under its corresponding sub-category', () => {
+  pageIt('lists every cap product in the flat shop grid', () => {
     for (const sub of CAP_SUBCATEGORIES) {
+      // The card badge carries the localized sub-category name.
       const meta = CAP_SUBCATEGORY_META[sub];
-      expect(capsEn!, `heading ${sub}`).toContain(meta.plural);
-      expect(capsAr!, `Arabic heading ${sub}`).toContain(meta.pluralAr!);
+      expect(capsEn!, `badge ${sub}`).toContain(meta.plural);
+      expect(capsAr!, `Arabic badge ${sub}`).toContain(meta.nameAr!);
       for (const p of capProductsByCategory(sub)) {
         expect(capsEn!, `image for ${p.slug}`).toContain(p.image);
         expect(capsEn!, `product page for ${p.slug}`).toContain(`/en/products/${p.slug}`);
@@ -294,14 +295,11 @@ describe('Built catalogue pages (when build output is present)', () => {
         expect(capsAr!, `Arabic product page for ${p.slug}`).toContain(`/ar/products/${p.slug}`);
       }
     }
-    // The single velvet product sits in the velvet group, crepe in crepe.
-    const velvetHeading = capsEn!.indexOf('id="heading-cap-velvet"');
-    const velvetImage = capsEn!.indexOf(capProductsByCategory('cap-velvet')[0]!.image);
-    const crepeHeading = capsEn!.indexOf('id="heading-cap-crepe"');
-    const crepeImage = capsEn!.indexOf(capProductsByCategory('cap-crepe')[0]!.image);
-    expect(velvetHeading).toBeLessThan(velvetImage);
-    expect(velvetImage).toBeLessThan(crepeHeading);
-    expect(crepeHeading).toBeLessThan(crepeImage);
+    // No per-group section headers remain — both fabrics share one grid.
+    expect(capsEn!).not.toContain('id="heading-cap-velvet"');
+    expect(capsEn!).not.toContain('id="heading-cap-crepe"');
+    expect(capsAr!).not.toContain('id="heading-cap-velvet"');
+    expect(capsAr!).not.toContain('id="heading-cap-crepe"');
   });
 
   pageIt('keeps caps uncropped with object-fit: contain inside a 3:4 frame', () => {

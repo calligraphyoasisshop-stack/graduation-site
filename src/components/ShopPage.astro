@@ -3,12 +3,7 @@ import Layout from './Layout.astro';
 import ProductCard from './ProductCard.astro';
 import { site } from '../config/site.js';
 import { products, byCategory, assertValidProducts } from '../data/products.js';
-import {
-  CAP_SUBCATEGORIES,
-  CAP_SUBCATEGORY_META,
-  CATEGORY_META,
-  type Category,
-} from '../data/types.js';
+import { CATEGORY_META, type Category } from '../data/types.js';
 import { generalWhatsAppLink, externalLinkAttrs } from '../utils/whatsapp.js';
 import { t, fill, localePath, localizedCategoryMeta } from '../i18n/index.js';
 
@@ -32,28 +27,6 @@ const localized = localizedCategoryMeta(category, locale) ?? {
 const localizedAr = localizedCategoryMeta(category, 'ar') ?? localized;
 const items = byCategory(products, category);
 const whatsapp = generalWhatsAppLink(locale);
-
-// Caps are a single top-level category; Velvet Caps and Crepe Caps appear as
-// grouped sub-sections beneath it. Product rows come straight from the
-// `cap-<subcategory>-<color>.jpeg` images.
-const isCaps = category === 'caps';
-const subcategoryGroups = isCaps
-  ? CAP_SUBCATEGORIES.map((sub) => {
-      const meta = localizedCategoryMeta(sub, locale) ?? {
-        slug: sub,
-        name: CAP_SUBCATEGORY_META[sub].name,
-        plural: CAP_SUBCATEGORY_META[sub].plural,
-        blurb: CAP_SUBCATEGORY_META[sub].blurb,
-      };
-      return {
-        slug: sub,
-        meta,
-        items: items.filter((p) => p.subcategory === sub),
-      };
-    }).filter((group) => group.items.length > 0)
-  : [];
-const hasSubcategories = subcategoryGroups.length > 0;
-const directItems = isCaps ? items.filter((p) => !p.subcategory) : items;
 
 const pageMeta = {
   title: `${baseMeta.plural} — ${site.name}`,
@@ -83,44 +56,10 @@ const ctaPlural = locale === 'en' ? localized.plural.toLowerCase() : localized.p
         {fill(t(locale, 'home.stylesCount'), { count: String(items.length) })}
       </p>
 
-      {hasSubcategories && (
-        <nav class="cap-subnav" aria-label={t(locale, 'shop.capStylesAria')}>
-          {subcategoryGroups.map((group) => (
-            <a href={`#${group.slug}`} class="cap-subnav-link">
-              {group.meta.plural}
-            </a>
-          ))}
-        </nav>
-      )}
-
-      {directItems.length > 0 && (
+      {items.length > 0 && (
         <div class="product-grid">
-          {directItems.map((p) => (
+          {items.map((p) => (
             <ProductCard product={p} locale={locale} />
-          ))}
-        </div>
-      )}
-
-      {subcategoryGroups.length > 0 && (
-        <div class="cap-groups">
-          {subcategoryGroups.map((group) => (
-            <section
-              class="cap-group"
-              aria-labelledby={`heading-${group.slug}`}
-              id={group.slug}
-            >
-              <div class="cap-group-header">
-                <h2 id={`heading-${group.slug}`} class="section-heading">
-                  {group.meta.plural}
-                </h2>
-                <p class="muted">{group.meta.blurb}</p>
-              </div>
-              <div class="product-grid">
-                {group.items.map((p) => (
-                  <ProductCard product={p} locale={locale} />
-                ))}
-              </div>
-            </section>
           ))}
         </div>
       )}
@@ -169,63 +108,6 @@ const ctaPlural = locale === 'en' ? localized.plural.toLowerCase() : localized.p
   .shop-count {
     font-size: 0.88rem;
     margin-bottom: var(--space-5);
-  }
-
-  .cap-subnav {
-    display: flex;
-    gap: var(--space-2);
-    margin-bottom: var(--space-5);
-  }
-
-  .cap-subnav-link {
-    padding: 0.45rem 1rem;
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    font-size: 0.9rem;
-    font-weight: 600;
-    color: var(--ink);
-    background: var(--surface);
-  }
-
-  .cap-subnav-link:hover {
-    border-color: var(--wine);
-    color: var(--wine);
-  }
-
-  .cap-subnav-link.is-active {
-    background: var(--wine);
-    border-color: var(--wine);
-    color: #fff;
-  }
-
-  .cap-groups {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: var(--space-6);
-  }
-
-  .product-grid + .cap-groups {
-    margin-top: var(--space-7);
-  }
-
-  @media (min-width: 700px) {
-    .cap-groups {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      align-items: start;
-    }
-  }
-
-  .cap-group-header {
-    margin-bottom: var(--space-4);
-  }
-
-  .cap-group-header .section-heading {
-    margin-bottom: var(--space-2);
-  }
-
-  .cap-group-header p {
-    font-size: 0.92rem;
-    max-width: 60ch;
   }
 
   .product-grid {
