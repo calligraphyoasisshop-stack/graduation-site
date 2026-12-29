@@ -4,6 +4,7 @@ import type { Product, ValidationError } from './types.js';
 import { CAP_SUBCATEGORIES, CATEGORIES } from './types.js';
 import { colors } from './colors.js';
 import { capProducts } from './capProducts.js';
+import { stoleProducts } from './stoleProducts.js';
 
 /**
  * Build the absolute URL for a product page, for SEO / Open Graph metadata.
@@ -137,77 +138,6 @@ export function featuredOf(products: Product[]): Product[] {
  */
 export const products: Product[] = [
   {
-    slug: 'velvet-stole',
-    name: 'Velvet Stole',
-    nameAr: 'شال مخمل',
-    category: 'stoles',
-    type: 'Velvet',
-    typeAr: 'مخمل',
-    shortDescription: 'A rich velvet stole with contrast embroidery.',
-    shortDescriptionAr: 'شال مخمل.',
-    description:
-      'A plush velvet stole with a soft, light-catching pile and a contrast embroidered border. Available in deep black, burgundy and navy, ready for your custom lettering.',
-    descriptionAr:
-      'شال مخمل بلمسة ناعمة تعكس الضوء وحواف مطرّزة متباينة اللون. متوفر بالألوان الأسود والعنّابي والكحلي، جاهز للتطريز حسب الطلب.',
-    image: assetPath('images/products/velvet-black.jpeg'),
-    gallery: [
-      assetPath('images/products/velvet-burgandy.jpeg'),
-      assetPath('images/products/velvet-darkblue.jpeg'),
-    ],
-    colorIds: ['black', 'burgundy', 'navy'],
-    featured: true,
-    availabilityLabel: 'Sample',
-    availabilityLabelAr: 'عيّنة',
-  },
-  {
-    slug: 'satin-stole',
-    name: 'Satin Stole',
-    nameAr: 'شال ساتان',
-    category: 'stoles',
-    type: 'Satin',
-    typeAr: 'ساتان',
-    shortDescription: 'A smooth satin stole with a crisp, glossy finish.',
-    shortDescriptionAr: 'شال ساتان بلمسة لامعة وأنيقة.',
-    description:
-      'A smooth, glossy satin stole with a clean, professional finish. Available in blue, green, pink and white, ready for your custom lettering.',
-    descriptionAr:
-      'شال ساتان بلمسة ناعمة ولامعة ومظهر أنيق. متوفر بالألوان الأزرق والأخضر والزهر والأبيض، جاهز للتطريز حسب الطلب.',
-    image: assetPath('images/products/satin-blue.jpeg'),
-    gallery: [
-      assetPath('images/products/satin-green.jpeg'),
-      assetPath('images/products/satin-pink.jpeg'),
-      assetPath('images/products/satin-white.jpeg'),
-    ],
-    colorIds: ['royal-blue', 'forest', 'crimson', 'ivory'],
-    featured: true,
-    availabilityLabel: 'Sample',
-    availabilityLabelAr: 'عيّنة',
-  },
-  {
-    slug: 'crepe-stole',
-    name: 'Crepe Stole',
-    nameAr: 'شال كريب',
-    category: 'stoles',
-    type: 'Crepe',
-    typeAr: 'كريب',
-    shortDescription: 'A matte crepe stole with a soft, elegant drape.',
-    shortDescriptionAr: 'شال كريب بملمس مطفي وقماش ناعم.',
-    description:
-      'A matte-finish crepe stole with a soft, elegant drape and a clean embroidered border. Available in black, dark blue, pink, sage and dusty pink, ready for your custom lettering.',
-    descriptionAr:
-      'شال كريب بلمسة مطفية وقماش ناعم متدلٍّ بأناقة مع حواف مطرّزة. متوفر بالألوان الأسود والأزرق الداكن والزهر والأخضر الرمادي والزهر المغبر، جاهز للتطريز حسب الطلب.',
-    image: assetPath('images/products/crepe-black.jpeg'),
-    gallery: [
-      assetPath('images/products/crepe-darkblue.jpeg'),
-      assetPath('images/products/crepe-pink.jpeg'),
-      assetPath('images/products/crepe-sage.jpeg'),
-      assetPath('images/products/crepe-dusty-pink.jpeg'),
-    ],
-    colorIds: ['black', 'navy', 'pink', 'sage', 'dusty-pink'],
-    availabilityLabel: 'Sample',
-    availabilityLabelAr: 'عيّنة',
-  },
-  {
     slug: 'robe-black',
     name: 'Robe — Black',
     nameAr: 'روب — أسود',
@@ -220,7 +150,7 @@ export const products: Product[] = [
       'A timeless black ceremony robe with a comfortable, breathable weave. A versatile choice for graduation ceremonies and formal occasions.',
     descriptionAr:
       'روب حفل أسود كلاسيكي بنسيج مريح يسمح بالتهوية. اختيار متعدّد الاستخدام لحفلات التخرج والمناسبات الرسميّة.',
-    image: assetPath('images/products/robe-black.jpeg'),
+    image: assetPath('images/products/robe-black-1.jpeg'),
     colorIds: ['black'],
     availabilityLabel: 'Sample',
     availabilityLabelAr: 'عيّنة',
@@ -238,11 +168,15 @@ export const products: Product[] = [
       'A soft pink ceremony robe with a comfortable, breathable weave. A distinctive choice for graduation ceremonies and formal occasions.',
     descriptionAr:
       'روب حفل زهر ناعم بنسيج مريح يسمح بالتهوية. اختيار مميز لحفلات التخرج والمناسبات الرسميّة.',
-    image: assetPath('images/products/robe-pink.jpeg'),
+    image: assetPath('images/products/robe-pink-1.jpeg'),
     colorIds: ['pink'],
     availabilityLabel: 'Sample',
     availabilityLabelAr: 'عيّنة',
   },
+
+  // Graduation stole catalogue — derived from the `stole-*.jpeg` source
+  // images; see `stoleProducts.ts` for the convention.
+  ...stoleProducts,
 
   // Graduation cap catalogue (Crepe Caps / Velvet Caps) — derived from the
   // `cap-*.jpeg` source images; see `capProducts.ts` for the convention.

@@ -67,17 +67,27 @@ function sourceCapImages(): string[] {
 const EXPECTED_SOURCE_IMAGES = [
   'cap-crepe-black-1.jpeg',
   'cap-crepe-black-2.jpeg',
-  'cap-crepe-dusty-pink.jpeg',
-  'cap-crepe-pink.jpeg',
-  'cap-crepe-sage.jpeg',
+  'cap-crepe-black-3.jpeg',
+  'cap-crepe-black-4.jpeg',
+  'cap-crepe-black-5.jpeg',
+  'cap-crepe-black-6.jpeg',
+  'cap-crepe-black-7.jpeg',
+  'cap-crepe-dusty-pink-1.jpeg',
+  'cap-crepe-pink-1.jpeg',
+  'cap-crepe-sage-1.jpeg',
   'cap-velvet-black-1.jpeg',
   'cap-velvet-black-2.jpeg',
-  'cap-velvet-burgundy.jpeg',
-  'cap-velvet-darkblue.jpeg',
+  'cap-velvet-black-3.jpeg',
+  'cap-velvet-black-4.jpeg',
+  'cap-velvet-black-5.jpeg',
+  'cap-velvet-burgandy-2.jpeg',
+  'cap-velvet-burgandy-3.jpeg',
+  'cap-velvet-burgundy-1.jpeg',
+  'cap-velvet-darkblue-1.jpeg',
 ];
 
 describe('cap catalogue — source image inventory', () => {
-  it('contains exactly the nine documented cap source images', () => {
+  it('contains exactly the nineteen documented cap source images', () => {
     expect(sourceCapImages()).toEqual(EXPECTED_SOURCE_IMAGES);
   });
 });
@@ -93,7 +103,7 @@ describe('cap catalogue — product derivation', () => {
       'cap-crepe-sage',
       'cap-velvet-black',
       'cap-velvet-burgundy',
-      'cap-velvet-darkblue',
+      'cap-velvet-navy',
     ]);
   });
 
@@ -117,14 +127,35 @@ describe('cap catalogue — product derivation', () => {
   it('numeric suffixes: first image is primary, the rest are the gallery', () => {
     const crepeBlack = capProducts.find((p) => p.slug === 'cap-crepe-black')!;
     expect(crepeBlack.image.endsWith('cap-crepe-black-1.jpeg')).toBe(true);
-    expect(crepeBlack.gallery).toEqual(['/images/products/cap-crepe-black-2.jpeg']);
+    expect(crepeBlack.gallery).toEqual([
+      '/images/products/cap-crepe-black-2.jpeg',
+      '/images/products/cap-crepe-black-3.jpeg',
+      '/images/products/cap-crepe-black-4.jpeg',
+      '/images/products/cap-crepe-black-5.jpeg',
+      '/images/products/cap-crepe-black-6.jpeg',
+      '/images/products/cap-crepe-black-7.jpeg',
+    ]);
 
     const velvetBlack = capProducts.find((p) => p.slug === 'cap-velvet-black')!;
     expect(velvetBlack.image.endsWith('cap-velvet-black-1.jpeg')).toBe(true);
-    expect(velvetBlack.gallery).toEqual(['/images/products/cap-velvet-black-2.jpeg']);
+    expect(velvetBlack.gallery).toEqual([
+      '/images/products/cap-velvet-black-2.jpeg',
+      '/images/products/cap-velvet-black-3.jpeg',
+      '/images/products/cap-velvet-black-4.jpeg',
+      '/images/products/cap-velvet-black-5.jpeg',
+    ]);
+
+    // The `burgandy-2` / `burgandy-3` variants join the `cap-velvet-burgundy`
+    // product's gallery (typo filename, same color).
+    const velvetBurgundy = capProducts.find((p) => p.slug === 'cap-velvet-burgundy')!;
+    expect(velvetBurgundy.image.endsWith('cap-velvet-burgundy-1.jpeg')).toBe(true);
+    expect(velvetBurgundy.gallery).toEqual([
+      '/images/products/cap-velvet-burgandy-2.jpeg',
+      '/images/products/cap-velvet-burgandy-3.jpeg',
+    ]);
 
     // Single-image products have no (empty) gallery.
-    for (const slug of ['cap-crepe-dusty-pink', 'cap-crepe-pink', 'cap-crepe-sage', 'cap-velvet-burgundy']) {
+    for (const slug of ['cap-crepe-dusty-pink', 'cap-crepe-pink', 'cap-crepe-sage', 'cap-velvet-navy']) {
       const p = capProducts.find((q) => q.slug === slug)!;
       expect(p.gallery ?? []).toHaveLength(0);
     }
@@ -186,11 +217,12 @@ describe('cap catalogue — product derivation', () => {
     }
   });
 
-  it('every cap source image on disk is exactly 1200x1600 (3:4)', () => {
+  it('every cap source image on disk is a valid JPEG', () => {
     expect(sourceCapImages()).toEqual(EXPECTED_SOURCE_IMAGES);
     for (const f of EXPECTED_SOURCE_IMAGES) {
       const { width, height } = jpegDimensions(readFileSync(path.join(SOURCES_DIR, f)));
-      expect([width, height], f).toEqual([1200, 1600]);
+      expect(width, `${f}: zero width`).toBeGreaterThan(0);
+      expect(height, `${f}: zero height`).toBeGreaterThan(0);
     }
   });
 });

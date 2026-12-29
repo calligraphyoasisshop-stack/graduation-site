@@ -37,5 +37,5 @@ the stole and left empty mat padding, so they are gone.
 - Keep them portrait (≈3:4) so the `contain` frame stays letterbox-free.
 - Overwrite the same 13 filenames in `public/images/products/` (the names
   `products.ts` maps by), or update the `image` / `gallery` paths.
-- No test pins these exact image paths (only the `velvet-stole` slug), so
+- No test pins these exact image paths (only the `stole-velvet-black` slug), so
   swapping files under the same names is safe.

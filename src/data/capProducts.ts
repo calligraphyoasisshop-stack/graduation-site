@@ -4,10 +4,12 @@
 //
 // Products are derived deterministically from the image filenames:
 //
-//   cap-<subcategory>-<color>[-N].jpeg
+//   cap-<subcategory>-<color>-N.jpeg
 //
-// - the base name (without a numeric suffix) identifies one product
-// - the first image is the primary; every `-N` variant joins that product's gallery
+// - the base name (without the numeric suffix) identifies one product
+// - the first image is the primary; every other `-N` variant joins that
+//   product's gallery
+// - the index suffix `-N` is always present, even for single-photo products
 // - `subcategory` maps under `caps`: crepe -> `cap-crepe`, velvet -> `cap-velvet`
 //
 // Catalogue images are the 3:4 originals from `public/images/products/`
@@ -28,22 +30,35 @@ const FABRIC_SUBCATEGORY: Record<'crepe' | 'velvet', CapSubcategory> = {
 const SOURCE_IMAGES: string[] = [
   'cap-crepe-black-1.jpeg',
   'cap-crepe-black-2.jpeg',
-  'cap-crepe-dusty-pink.jpeg',
-  'cap-crepe-pink.jpeg',
-  'cap-crepe-sage.jpeg',
+  'cap-crepe-black-3.jpeg',
+  'cap-crepe-black-4.jpeg',
+  'cap-crepe-black-5.jpeg',
+  'cap-crepe-black-6.jpeg',
+  'cap-crepe-black-7.jpeg',
+  'cap-crepe-dusty-pink-1.jpeg',
+  'cap-crepe-pink-1.jpeg',
+  'cap-crepe-sage-1.jpeg',
   'cap-velvet-black-1.jpeg',
   'cap-velvet-black-2.jpeg',
-  'cap-velvet-burgundy.jpeg',
-  'cap-velvet-darkblue.jpeg',
+  'cap-velvet-black-3.jpeg',
+  'cap-velvet-black-4.jpeg',
+  'cap-velvet-black-5.jpeg',
+  'cap-velvet-burgandy-2.jpeg',
+  'cap-velvet-burgandy-3.jpeg',
+  'cap-velvet-burgundy-1.jpeg',
+  'cap-velvet-darkblue-1.jpeg',
 ];
 
-// Reuse the existing palette: `darkblue` is the same navy the site already ships.
+// Reuse the existing palette: `darkblue` is the same navy the site already
+// ships, and the `burgandy` filename typo maps onto the real `burgundy` color
+// so all burgundy photos join a single product.
 const COLOR_BY_NAME: Record<string, string> = {
   black: 'black',
   'dusty-pink': 'dusty-pink',
   pink: 'pink',
   sage: 'sage',
   burgundy: 'burgundy',
+  burgandy: 'burgundy',
   darkblue: 'navy',
 };
 
@@ -111,29 +126,32 @@ function parseImageName(name: string): ParsedImage | null {
 }
 
 /**
- * Group raw filenames into one product per `<fabric>-<color>` base name.
- * Primary = lowest suffix; the rest become the product's gallery.
+ * Group raw filenames into one product per `<fabric>-<color>` pair, where the
+ * color is the *resolved palette id* (so the `burgandy` filename typo lands in
+ * the same group as `burgundy`). Primary = lowest suffix; the rest become the
+ * product's gallery.
  */
 function deriveProducts(images: string[]): Product[] {
-  const groups = new Map<string, ParsedImage[]>();
+  const groups = new Map<string, { colorName: string; colorId: string; images: ParsedImage[] }>();
   for (const image of images) {
     const parsed = parseImageName(image);
     if (!parsed) continue;
-    const key = `${parsed.fabric}-${parsed.colorName}`;
-    const bucket = groups.get(key) ?? [];
-    bucket.push(parsed);
-    groups.set(key, bucket);
+    const colorId = COLOR_BY_NAME[parsed.colorName];
+    if (!colorId) continue; // known palette only — never invent colors
+    const key = `${parsed.fabric}-${colorId}`;
+    const entry = groups.get(key) ?? { colorName: parsed.colorName, colorId, images: [] };
+    entry.images.push(parsed);
+    groups.set(key, entry);
   }
 
   const products: Product[] = [];
-  for (const [key, bucket] of groups) {
-    if (bucket.length === 0) continue;
-    const ordered = [...bucket].sort((a, b) => a.suffix - b.suffix);
+  for (const [key, entry] of groups) {
+    if (entry.images.length === 0) continue;
+    const ordered = [...entry.images].sort((a, b) => a.suffix - b.suffix);
     const first = ordered[0];
     if (!first) continue;
     const fabric = first.fabric;
-    const colorId = COLOR_BY_NAME[first.colorName];
-    if (!colorId) continue; // known palette only — never invent colors
+    const colorId = entry.colorId;
     const colorEn = (TEXT.color.en as Record<string, string>)[colorId];
     const colorAr = (TEXT.color.ar as Record<string, string>)[colorId];
     if (!colorEn || !colorAr) continue;

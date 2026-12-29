@@ -183,7 +183,7 @@ npm run deploy        # = astro build && cf deploy
 npx cf deploy
 ```
 
-> **Sub-path deploys.** If you deploy under a sub-path (e.g. `https://example.com/graduation/`), internal links are currently root-relative (`/shop/stoles`, `/products/velvet-stole`). For a sub-path you would need to make those links path-aware. For a root-domain deploy (the typical case) the current setup works as-is.
+> **Sub-path deploys.** If you deploy under a sub-path (e.g. `https://example.com/graduation/`), internal links are currently root-relative (`/shop/stoles`, `/products/stole-velvet-black`). For a sub-path you would need to make those links path-aware. For a root-domain deploy (the typical case) the current setup works as-is.
 
 ---
 
