@@ -58,7 +58,7 @@ export const CATEGORY_META: Record<Category, CategoryMeta> = {
     name: 'Robe',
     plural: 'Robes',
     blurb:
-      'Graduation gowns and robes, including faculty, doctoral and academic styles.',
+      'Graduation gowns and robes.',
     nameAr: 'روب',
     pluralAr: 'أرواب',
     blurbAr:
