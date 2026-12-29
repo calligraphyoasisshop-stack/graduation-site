@@ -1,10 +1,11 @@
-import { assetPath, normalizeOrigin } from '../utils/paths.js';
+import { normalizeOrigin } from '../utils/paths.js';
 import { SITE_ORIGIN } from '../config/site.js';
 import type { Product, ValidationError } from './types.js';
 import { CAP_SUBCATEGORIES, CATEGORIES } from './types.js';
 import { colors } from './colors.js';
 import { capProducts } from './capProducts.js';
 import { stoleProducts } from './stoleProducts.js';
+import { robeProducts } from './robeProducts.js';
 
 /**
  * Build the absolute URL for a product page, for SEO / Open Graph metadata.
@@ -137,43 +138,6 @@ export function featuredOf(products: Product[]): Product[] {
  * not be presented as confirmed inventory (see `site.sampleContentNote`).
  */
 export const products: Product[] = [
-  {
-    slug: 'robe-black',
-    name: 'Robe — Black',
-    nameAr: 'روب — أسود',
-    category: 'robes',
-    type: 'Ceremony',
-    typeAr: 'حفل',
-    shortDescription: 'A classic black ceremony robe.',
-    shortDescriptionAr: 'روب حفل كلاسيكي بلون أسود.',
-    description:
-      'A timeless black ceremony robe with a comfortable, breathable weave. A versatile choice for graduation ceremonies and formal occasions.',
-    descriptionAr:
-      'روب حفل أسود كلاسيكي بنسيج مريح يسمح بالتهوية. اختيار متعدّد الاستخدام لحفلات التخرج والمناسبات الرسميّة.',
-    image: assetPath('images/products/robe-black-1.jpeg'),
-    colorIds: ['black'],
-    availabilityLabel: 'Sample',
-    availabilityLabelAr: 'عيّنة',
-  },
-  {
-    slug: 'robe-pink',
-    name: 'Robe — Pink',
-    nameAr: 'روب — زهر',
-    category: 'robes',
-    type: 'Ceremony',
-    typeAr: 'حفل',
-    shortDescription: 'A soft pink ceremony robe.',
-    shortDescriptionAr: 'روب حفل بلون زهر ناعم.',
-    description:
-      'A soft pink ceremony robe with a comfortable, breathable weave. A distinctive choice for graduation ceremonies and formal occasions.',
-    descriptionAr:
-      'روب حفل زهر ناعم بنسيج مريح يسمح بالتهوية. اختيار مميز لحفلات التخرج والمناسبات الرسميّة.',
-    image: assetPath('images/products/robe-pink-1.jpeg'),
-    colorIds: ['pink'],
-    availabilityLabel: 'Sample',
-    availabilityLabelAr: 'عيّنة',
-  },
-
   // Graduation stole catalogue — derived from the `stole-*.jpeg` source
   // images; see `stoleProducts.ts` for the convention.
   ...stoleProducts,
@@ -181,4 +145,8 @@ export const products: Product[] = [
   // Graduation cap catalogue (Crepe Caps / Velvet Caps) — derived from the
   // `cap-*.jpeg` source images; see `capProducts.ts` for the convention.
   ...capProducts,
+
+  // Graduation robe catalogue — derived from the `robe-*.jpeg` source images;
+  // see `robeProducts.ts` for the convention.
+  ...robeProducts,
 ];
