@@ -63,7 +63,6 @@ export type TranslationKey =
   | 'product.colorsAria'
   | 'product.imageAlt'
   | 'product.galleryAria'
-  | 'product.sample'
   | 'home.eyebrow'
   | 'home.heading'
   | 'home.cta'
@@ -78,16 +77,43 @@ export type TranslationKey =
   | 'home.stylesCount'
   | 'shop.breadcrumbHome'
   | 'shop.breadcrumbShop'
+  | 'shop.overviewTitle'
+  | 'shop.overviewLead'
   | 'shop.eyebrow'
   | 'shop.capStylesAria'
   | 'shop.questions'
   | 'shop.ctaBody'
+  | 'shop.intro'
+  | 'shop.faqHeading'
+  | 'shop.faqDeliveryQ'
+  | 'shop.faqDeliveryA'
+  | 'shop.faqTimeQ'
+  | 'shop.faqTimeA'
+  | 'shop.faqCustomQ'
+  | 'shop.faqCustomA'
+  | 'shop.faqOrderQ'
+  | 'shop.faqOrderA'
   | 'productPage.breadcrumbHome'
   | 'productPage.breadcrumbShop'
   | 'productPage.type'
   | 'productPage.whatsapp'
-  | 'productPage.askQuestion'
   | 'productPage.more'
+  | 'policy.heading'
+  | 'policy.eyebrow'
+  | 'policy.intro'
+  | 'policy.deliveryTime'
+  | 'policy.deliveryTimeValue'
+  | 'policy.shippingCost'
+  | 'policy.shippingCostValue'
+  | 'policy.returnWindow'
+  | 'policy.returnWindowValue'
+  | 'policy.returnCost'
+  | 'policy.returnCostValue'
+  | 'policy.returnsNote'
+  | 'policy.detailsLink'
+  | 'policy.pageDescription'
+  | 'home.deliveryNote'
+  | 'site.location'
   | 'site.name'
   | 'site.tagline'
   | 'site.description'
@@ -133,41 +159,73 @@ const en: Translation = {
   'colors.ariaLabel': 'choose a color',
   'product.view': 'View {name}',
   'product.colorsAria': 'Available colors',
-  'product.imageAlt': '{name} — sample image',
+  'product.imageAlt': '{name} — custom graduation embroidery',
   'product.galleryAria': 'View {name} image {index} of {total}',
-  'product.sample': 'Sample',
   'home.eyebrow': 'Graduation Collection',
-  'home.heading': 'Graduation Collection',
+  'home.heading': 'Graduation Stoles, Caps and Robes in Lebanon',
+  'home.deliveryNote':
+    'Delivering to Beirut, Tripoli, Saida, Sour and all areas across Lebanon.',
   'home.cta': 'Browse the catalogue',
   'home.whatsappCta': 'Ask on WhatsApp',
   'home.shopByCategory': 'Shop by category',
   'home.stoleTypes': 'Stole types',
   'home.stoleTypesSub':
     'Five cut shapes to choose from — each one shown in full so you can compare them side by side.',
-  'home.featured': 'Featured styles',
+  'home.featured': 'Featured',
   'home.ready': 'Ready to find the right fit?',
   'home.readyBody': 'Tell us your school, colors and timeline and we will match the right stole, cap or robe.',
   'home.contact': 'Contact us',
   'home.stylesCount': '{count} styles',
   'shop.breadcrumbHome': 'Home',
   'shop.breadcrumbShop': 'Shop',
+  'shop.overviewTitle': 'The catalogue',
+  'shop.overviewLead': 'Stoles, caps and robes — choose a category to see the full range.',
   'shop.eyebrow': 'Category',
   'shop.capStylesAria': 'Cap styles',
   'shop.questions': 'Questions about {plural}?',
   'shop.ctaBody': "Send us a message and we'll help you find the right one.",
+  'shop.intro':
+    'Custom graduation {plural} in Lebanon — made to order and embroidered with your name, year or design. Delivery across Lebanon, including Beirut, Tripoli, Saida, Sour and Bekaa.',
+  'shop.faqHeading': 'Frequently asked questions',
+  'shop.faqDeliveryQ': 'Do you deliver across Lebanon?',
+  'shop.faqDeliveryA':
+    'Yes — we deliver to Beirut, Tripoli, Saida, Sour, Bekaa and all areas in Lebanon. Shipping within Lebanon is $5.',
+  'shop.faqTimeQ': 'How long does an order take?',
+  'shop.faqTimeA':
+    'Every order is made to order and takes about 10–14 days including delivery.',
+  'shop.faqCustomQ': 'Can I customise the name, year and design?',
+  'shop.faqCustomA':
+    'Yes — each piece can be embroidered with a name, graduation year, major, logo or a custom design.',
+  'shop.faqOrderQ': 'How do I place an order?',
+  'shop.faqOrderA':
+    'Choose your color and tap “Enquire on WhatsApp” — we will confirm the details, price and timing with you.',
   'productPage.breadcrumbHome': 'Home',
   'productPage.breadcrumbShop': 'Shop',
   'productPage.type': 'Type:',
   'productPage.whatsapp': 'Enquire on WhatsApp',
-  'productPage.askQuestion': 'Ask a question',
   'productPage.more': 'More {plural}',
+  'policy.heading': 'Shipping & Returns',
+  'policy.eyebrow': 'Policies',
+  'policy.intro': 'Delivery, shipping and return information for all our products.',
+  'policy.deliveryTime': 'Delivery time',
+  'policy.deliveryTimeValue': '10–14 days including delivery (made to order).',
+  'policy.shippingCost': 'Shipping cost',
+  'policy.shippingCostValue': '$5 within Lebanon — including Beirut, Tripoli, Saida, Sour, Bekaa and all areas.',
+  'policy.returnWindow': 'Return window',
+  'policy.returnWindowValue': 'Eligible returns or order issues must be reported within 3 days of delivery.',
+  'policy.returnCost': 'Return cost',
+  'policy.returnCostValue': 'Determined on a case-by-case basis. Contact us on WhatsApp for a quote.',
+  'policy.returnsNote': 'Returns are not accepted for customized items, except when we made a mistake in your order. Non-customized orders may be returned within 3 days of delivery. Return shipping costs are determined case by case.',
+  'policy.detailsLink': 'Read the full shipping & returns policy',
+  'policy.pageDescription': 'Delivery time is 10–14 days including delivery. Shipping is $5 within Lebanon. Returns are limited to non-customized orders or order mistakes.',
   'site.name': "Yara's Embroidery",
-  'site.tagline': 'Custom stoles, caps and robes, stitched with care.',
+  'site.location': 'Bekaa, Lebanon',
+  'site.tagline': 'Custom graduation stoles, caps & robes — embroidered in Lebanon.',
   'site.description':
-    "Yara's Embroidery — custom embroidery, monograms, and stitched designs on fabric. Browse our work and reach out on WhatsApp to enquire.",
-  'seo.homeTitle': "Yara's Embroidery — Custom Embroidery & Stitch Work",
+    "Yara's Embroidery — custom graduation embroidery in Lebanon: stoles, caps and robes, delivered across Lebanon, including Beirut, Tripoli, Saida and Sour.",
+  'seo.homeTitle': "Graduation Stoles, Caps and Robes in Lebanon | Yara's Embroidery",
   'seo.homeDescription':
-    "Browse Yara's Embroidery work — custom embroidery, monograms, and stitched designs. View available colors and send an enquiry on WhatsApp.",
+    "Custom graduation embroidery in Lebanon: stoles, caps and robes made to order in the Bekaa. Delivery to Beirut, Tripoli, Saida, Sour and more.",
   'whatsapp.productMessage': "Hello, I'm interested in {product}. Color: {color}.",
   'whatsapp.generalMessage': 'Hello, I have a question about graduation stoles, caps or robes.',
 };
@@ -207,41 +265,73 @@ const ar: Translation = {
   'colors.ariaLabel': 'اختر لونًا',
   'product.view': 'عرض {name}',
   'product.colorsAria': 'الألوان المتاحة',
-  'product.imageAlt': '{name} — صورة عيّنة',
+  'product.imageAlt': '{name} — تطريز تخرج مخصّص',
   'product.galleryAria': 'عرض صورة {index} من {total} لـ {name}',
-  'product.sample': 'عيّنة',
   'home.eyebrow': 'تشكيلة التخرج',
-  'home.heading': 'تشكيلة التخرج',
+  'home.heading': 'شالات وقبعات وأرواب التخرج في لبنان',
+  'home.deliveryNote':
+    'التوصيل إلى بيروت وطرابلس وصيدا وصور وجميع المناطق في لبنان.',
   'home.cta': 'تصفّح الكتالوج',
   'home.whatsappCta': 'اسأل عبر واتساب',
   'home.shopByCategory': 'تسوّق حسب الفئة',
   'home.stoleTypes': 'أنواع الشال',
   'home.stoleTypesSub':
     'خمس قصّات للاختيار — كلٌّ منها موضّحة بالكامل لتتمكن من المقارنة بينها.',
-  'home.featured': 'أشكال مميّزة',
+  'home.featured': 'مميّزة',
   'home.ready': 'جاهز لإيجاد القطعة المناسبة؟',
   'home.readyBody': 'أخبرنا عن جامعتك وألوانك والجدول الزمني وسنختار لك الشال أو القبعة أو الروب المناسب.',
   'home.contact': 'تواصل معنا',
   'home.stylesCount': '{count} أشكال',
   'shop.breadcrumbHome': 'الرئيسية',
   'shop.breadcrumbShop': 'المتجر',
+  'shop.overviewTitle': 'الكتالوج',
+  'shop.overviewLead': 'شالات وقبعات وأرواب — اختر فئة لعرض التشكيلة كاملة.',
   'shop.eyebrow': 'الفئة',
   'shop.capStylesAria': 'أنواع القبعات',
   'shop.questions': 'أسئلة عن {plural}؟',
   'shop.ctaBody': 'أرسل لنا رسالة وسنساعدك في اختيار المناسب.',
+  'shop.intro':
+    '{plural} تخرج مخصّصة في لبنان — تُصنع حسب الطلب وتُطرّز باسمك أو سنتك أو تصميمك. توصيل إلى جميع المناطق في لبنان، بما في ذلك بيروت وطرابلس وصيدا وصور والبقاع.',
+  'shop.faqHeading': 'الأسئلة الشائعة',
+  'shop.faqDeliveryQ': 'هل توصلون إلى جميع المناطق في لبنان؟',
+  'shop.faqDeliveryA':
+    'نعم — نوصل إلى بيروت وطرابلس وصيدا وصور والبقاع وجميع المناطق في لبنان. سعر الشحن داخل لبنان 5 دولارات.',
+  'shop.faqTimeQ': 'كم يستغرق الطلب؟',
+  'shop.faqTimeA':
+    'يُصنع كل طلب حسب الطلب ويستغرق نحو 10 إلى 14 يومًا شاملةً التسليم.',
+  'shop.faqCustomQ': 'هل يمكن تخصيص الاسم والسنة والتصميم؟',
+  'shop.faqCustomA':
+    'نعم — يمكن تطريز كل قطعة بالاسم أو سنة التخرج أو الاختصاص أو الشعار أو تصميم مخصّص.',
+  'shop.faqOrderQ': 'كيف أقوم بالطلب؟',
+  'shop.faqOrderA':
+    'اختر اللون واضغط «استفسر عبر واتساب» — وسنؤكّد معك التفاصيل والسعر والمدة.',
   'productPage.breadcrumbHome': 'الرئيسية',
   'productPage.breadcrumbShop': 'المتجر',
   'productPage.type': 'النوع:',
   'productPage.whatsapp': 'استفسر عبر واتساب',
-  'productPage.askQuestion': 'اطرح سؤالًا',
   'productPage.more': 'المزيد من {plural}',
+  'policy.heading': 'الشحن والاسترجاع',
+  'policy.eyebrow': 'السياسات',
+  'policy.intro': 'معلومات التسليم والشحن والاسترجاع لجميع منتجاتنا.',
+  'policy.deliveryTime': 'مدة التسليم',
+  'policy.deliveryTimeValue': 'من 10 إلى 14 يومًا شاملةً التسليم (تُصنع حسب الطلب).',
+  'policy.shippingCost': 'تكلفة الشحن',
+  'policy.shippingCostValue': '5 دولارات داخل لبنان — بما في ذلك بيروت وطرابلس وصيدا وصور والبقاع وجميع المناطق.',
+  'policy.returnWindow': 'مدة الاسترجاع',
+  'policy.returnWindowValue': 'يجب الإبلاغ عن أي استرجاع مؤهّل أو مشكلة في الطلب خلال 3 أيام من التسليم.',
+  'policy.returnCost': 'تكلفة الاسترجاع',
+  'policy.returnCostValue': 'تُحدَّد كل حالة على حدة. تواصل معنا عبر واتساب للحصول على عرض سعر.',
+  'policy.returnsNote': 'لا نقبل استرجاع القطع المخصّصة، إلا في حال وجود خطأ من طرفنا في الطلب. يمكن إرجاع الطلبات غير المخصّصة خلال 3 أيام من التسليم، وتُحدَّد تكلفة شحن الإرجاع حسب كل حالة.',
+  'policy.detailsLink': 'اقرأ سياسة الشحن والاسترجاع كاملة',
+  'policy.pageDescription': 'مدة التسليم من 10 إلى 14 يومًا شاملةً التسليم، والشحن 5 دولارات داخل لبنان. يقتصر الاسترجاع على الطلبات غير المخصّصة أو عند وجود خطأ في الطلب.',
   'site.name': 'يارا للتطريز',
-  'site.tagline': 'شالات وقبعات وأرواب مخصّصة، مطرّزة بعناية.',
+  'site.location': 'البقاع، لبنان',
+  'site.tagline': 'شالات وقبعات وأرواب تخرج مخصّصة — تطريز في لبنان.',
   'site.description':
-    'تطريز يارا — تطريز مخصّص، وتصاميم مطرّزة على القماش. تصفّح أعمالنا وتواصل معنا عبر واتساب للاستفسار.',
-  'seo.homeTitle': 'تطريز يارا — تطريز وتصاميم مخصّصة',
+    'يارا للتطريز — تطريز تخرج مخصّص في لبنان: شالات وقبعات وأرواب تخرج، مع توصيل إلى جميع مناطق لبنان بما في ذلك بيروت وطرابلس وصيدا وصور.',
+  'seo.homeTitle': 'شالات وقبعات وأرواب تخرج في لبنان | يارا للتطريز',
   'seo.homeDescription':
-    'تصفّح أعمال تطريز يارا — تطريز مخصّص وتصاميم مطرّزة. تعرّف على الألوان المتاحة وأرسل استفسارك عبر واتساب.',
+    'تطريز تخرج مخصّص في لبنان: شالات وقبعات وأرواب تخرج تُصنع حسب الطلب في البقاع، مع توصيل إلى بيروت وطرابلس وصيدا وصور وجميع المناطق.',
   'whatsapp.productMessage': 'مرحباً، أنا مهتم/ة بـ {product}. اللون: {color}.',
   'whatsapp.generalMessage': 'مرحباً، لديّ سؤال عن شالات وقبعات وأرواب التخرج.',
 };

@@ -1,0 +1,185 @@
+---
+import Layout from './Layout.astro';
+import { site } from '../config/site.js';
+import {
+  products,
+  categoryPreviewImage,
+  assertValidProducts,
+} from '../data/products.js';
+import { CATEGORIES } from '../data/types.js';
+import { t, fill, localePath, localizedCategoryMeta } from '../i18n/index.js';
+import { collectionJsonLd, breadcrumbJsonLd } from '../utils/structured-data.js';
+
+interface Props {
+  locale?: string;
+}
+
+const { locale: localeProp } = Astro.props;
+const locale = localeProp ?? Astro.currentLocale ?? 'en';
+
+assertValidProducts(products);
+
+const pageMeta = {
+  title: `${t('en', 'shop.overviewTitle')} — ${site.name}`,
+  description: t('en', 'shop.overviewLead'),
+  titleAr: `${t('ar', 'shop.overviewTitle')} — ${t('ar', 'site.name')}`,
+  descriptionAr: t('ar', 'shop.overviewLead'),
+  path: '/shop',
+  locale,
+  jsonLd: [
+    collectionJsonLd(
+      {
+        name: t(locale, 'shop.overviewTitle'),
+        description: t(locale, 'shop.overviewLead'),
+        path: '/shop',
+        products,
+      },
+      locale,
+    ),
+    breadcrumbJsonLd(
+      [
+        { name: t(locale, 'shop.breadcrumbHome'), path: '/' },
+        { name: t(locale, 'shop.breadcrumbShop'), path: '/shop' },
+      ],
+      locale,
+    ),
+  ],
+};
+---
+
+<Layout meta={pageMeta} locale={locale} bodyClass="page-shop">
+  <section class="section" aria-labelledby="shop-index-heading">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label={t(locale, 'nav.breadcrumb')}>
+        <a href={localePath('/', locale)}>{t(locale, 'shop.breadcrumbHome')}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{t(locale, 'shop.breadcrumbShop')}</span>
+      </nav>
+
+      <p class="eyebrow">{t(locale, 'shop.breadcrumbShop')}</p>
+      <h1 id="shop-index-heading">{t(locale, 'shop.overviewTitle')}</h1>
+      <p class="lead shop-blurb">{t(locale, 'shop.overviewLead')}</p>
+
+      <div class="category-grid">
+        {CATEGORIES.map((c) => {
+          const meta = localizedCategoryMeta(c, locale);
+          const count = products.filter((p) => p.category === c).length;
+          const preview = categoryPreviewImage(products, c);
+          return (
+            <a href={localePath(`/shop/${c}`, locale)} class="category-tile">
+              {preview && (
+                <div class="category-tile-media">
+                  <img
+                    src={preview}
+                    alt=""
+                    width="1200"
+                    height="1600"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
+              )}
+              <div class="category-tile-body">
+                <h3 class="category-tile-name">{meta?.plural ?? c}</h3>
+                <p class="category-tile-blurb muted">{meta?.blurb ?? ''}</p>
+                <span class="category-tile-count badge">
+                  {fill(t(locale, 'home.stylesCount'), { count: String(count) })}
+                </span>
+              </div>
+            </a>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .breadcrumbs {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: 0.88rem;
+    margin-bottom: var(--space-5);
+    color: var(--muted);
+  }
+
+  .breadcrumbs a {
+    color: var(--wine);
+  }
+
+  .shop-blurb {
+    margin-bottom: var(--space-5);
+  }
+
+  .category-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-4);
+  }
+
+  @media (min-width: 640px) {
+    .category-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .category-tile {
+    display: flex;
+    flex-direction: column;
+    background: var(--surface-soft);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    transition: box-shadow 0.15s ease, transform 0.15s ease, border-color 0.15s ease;
+    color: inherit;
+  }
+
+  .category-tile-media {
+    display: block;
+    aspect-ratio: 3 / 4;
+    overflow: hidden;
+    background: var(--white);
+  }
+
+  .category-tile-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .category-tile-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    flex: 1;
+    padding: var(--space-5);
+  }
+
+  .category-tile:hover,
+  .category-tile:focus-visible {
+    box-shadow: var(--shadow);
+    transform: translateY(-2px);
+    border-color: var(--mauve-soft);
+    color: inherit;
+  }
+
+  .category-tile-name {
+    display: block;
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--wine);
+  }
+
+  .category-tile-blurb {
+    display: block;
+    font-size: 0.88rem;
+    line-height: 1.45;
+    flex: 1;
+  }
+
+  .category-tile-count {
+    align-self: flex-start;
+  }
+</style>

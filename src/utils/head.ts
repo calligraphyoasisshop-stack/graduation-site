@@ -37,6 +37,14 @@ export interface PageMeta {
   titleAr?: string;
   /** Arabic override for the description (used when `locale` is 'ar'). */
   descriptionAr?: string;
+  /** Optional social share image path (root-relative) or absolute URL. */
+  image?: string;
+  /** Optional alt text for the social share image. */
+  imageAlt?: string;
+  /** When true, emit <meta name="robots" content="noindex" />. */
+  noindex?: boolean;
+  /** Optional JSON-LD object(s) to embed in the head. */
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
 }
 
 const KNOWN_LOCALES: ReadonlySet<string> = new Set<string>(locales);
@@ -61,6 +69,21 @@ export function absoluteUrl(path: string, locale?: string): string | null {
     clean = localePath(clean, locale);
   }
   return `${origin}${clean}`;
+}
+
+/** Resolve a root-relative image path (or absolute URL) against the origin. */
+export function absoluteImageUrl(image: string | undefined): string | null {
+  const value = image?.trim();
+  if (!value) return null;
+  if (/^https?:\/\//i.test(value)) return value;
+  const origin = normalizeOrigin(SITE_ORIGIN);
+  if (!origin) return null;
+  return `${origin}${value.startsWith('/') ? value : `/${value}`}`;
+}
+
+/** Serialize JSON-LD safely for inline script embedding. */
+export function serializeJsonLd(data: unknown): string {
+  return JSON.stringify(data).replace(/</g, '\\u003c');
 }
 
 /** Escape a string for safe inclusion in an HTML attribute value. */
@@ -99,20 +122,29 @@ export function head(meta: PageMeta): string {
     `<meta name="viewport" content="width=device-width, initial-scale=1" />`,
     `<title>${title}</title>`,
     `<meta name="description" content="${htmlAttr(description)}" />`,
+  ];
+  if (meta.noindex) {
+    tags.push(`<meta name="robots" content="noindex" />`);
+  }
+  tags.push(
     `<meta name="theme-color" content="#801835" />`,
     `<link rel="icon" href="/favicon.svg" type="image/svg+xml" />`,
     `<link rel="apple-touch-icon" href="/apple-touch-icon.png" />`,
-  ];
+  );
   if (url) {
     tags.push(`<link rel="canonical" href="${url}" />`);
   }
   // hreflang alternates: every page exists in both locales, so emit the full
-  // set (en + ar) regardless of which locale this copy is.
+  // set (en + ar) plus x-default regardless of which locale this copy is.
   for (const l of locales) {
     const alternateUrl = absoluteUrl(meta.path, l);
     if (alternateUrl) {
-      tags.push(`<link rel="hreflang" hreflang="${l}" href="${alternateUrl}" />`);
+      tags.push(`<link rel="alternate" hreflang="${l}" href="${alternateUrl}" />`);
     }
+  }
+  const defaultUrl = absoluteUrl(meta.path, defaultLocale);
+  if (defaultUrl) {
+    tags.push(`<link rel="alternate" hreflang="x-default" href="${defaultUrl}" />`);
   }
   if (url) {
     tags.push(`<meta property="og:url" content="${url}" />`);
@@ -122,8 +154,34 @@ export function head(meta: PageMeta): string {
     `<meta property="og:site_name" content="${htmlAttr(site.name)}" />`,
     `<meta property="og:title" content="${htmlAttr(title)}" />`,
     `<meta property="og:description" content="${htmlAttr(description)}" />`,
-    `<meta name="twitter:card" content="summary" />`,
   );
+
+  const imageUrl = absoluteImageUrl(meta.image ?? site.ogImage);
+  if (imageUrl) {
+    const imageAlt = meta.imageAlt ?? site.ogImageAlt;
+    tags.push(
+      `<meta property="og:image" content="${imageUrl}" />`,
+      `<meta name="twitter:card" content="summary_large_image" />`,
+      `<meta name="twitter:image" content="${imageUrl}" />`,
+    );
+    if (imageAlt) {
+      tags.push(
+        `<meta property="og:image:alt" content="${htmlAttr(imageAlt)}" />`,
+        `<meta name="twitter:image:alt" content="${htmlAttr(imageAlt)}" />`,
+      );
+    }
+  } else {
+    tags.push(`<meta name="twitter:card" content="summary" />`);
+  }
+
+  if (meta.jsonLd) {
+    const blocks = Array.isArray(meta.jsonLd) ? meta.jsonLd : [meta.jsonLd];
+    for (const block of blocks) {
+      tags.push(
+        `<script type="application/ld+json">${serializeJsonLd(block)}</script>`,
+      );
+    }
+  }
 
   return tags.join('\n');
 }

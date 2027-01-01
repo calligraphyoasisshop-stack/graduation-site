@@ -86,8 +86,6 @@ export const robeProducts: Product[] = [
     gallery,
     colorIds,
     colorImages,
-    availabilityLabel: 'Sample',
-    availabilityLabelAr: 'عيّنة',
   },
 ];
 

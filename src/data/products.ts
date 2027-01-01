@@ -134,6 +134,34 @@ export function featuredOf(products: Product[]): Product[] {
 }
 
 /**
+ * The first photo (alphabetically by filename) in a category, used as that
+ * category's preview image.
+ */
+export function categoryPreviewImage(
+  products: Product[],
+  category: Product['category'],
+): string | null {
+  const images = byCategory(products, category)
+    .flatMap((p) => [p.image, ...(p.gallery ?? [])])
+    .filter(Boolean)
+    .sort((a, b) => a.localeCompare(b));
+  return images[0] ?? null;
+}
+
+/**
+ * One representative product per category for the home-page "Featured"
+ * section: the first featured product when a category has one, otherwise the
+ * first product in that category.
+ */
+export function featuredPerCategory(products: Product[]): Product[] {
+  return CATEGORIES.map(
+    (category) =>
+      byCategory(products, category).find((p) => p.featured) ??
+      byCategory(products, category)[0],
+  ).filter((p): p is Product => Boolean(p));
+}
+
+/**
  * The sample catalogue. Every entry is clearly demonstration content and must
  * not be presented as confirmed inventory (see `site.sampleContentNote`).
  */

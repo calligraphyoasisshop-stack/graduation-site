@@ -213,8 +213,6 @@ function deriveProducts(images: string[]): Product[] {
       gallery: imageNames.slice(1).map((n) => assetPath(`images/products/${n}.jpeg`)),
       colorIds,
       colorImages,
-      availabilityLabel: 'Sample',
-      availabilityLabelAr: 'عيّنة',
     });
   }
 

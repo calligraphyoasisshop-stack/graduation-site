@@ -33,6 +33,7 @@ const categories = CATEGORIES.map((c) => {
       <img src="/images/logo/logo.png" alt="" width="40" height="33" class="footer-logo-img" />
       <span class="footer-name">{t(locale, 'site.name')}</span>
       <span class="footer-tag muted">{t(locale, 'site.tagline')}</span>
+      <span class="footer-tag muted">{t(locale, 'home.deliveryNote')}</span>
     </div>
 
     <!-- Contact -->
@@ -57,7 +58,17 @@ const categories = CATEGORIES.map((c) => {
         )}
         {site.location && (
           <li>
-            <span class="footer-text">{site.location}</span>
+            {site.mapUrl ? (
+              <a
+                href={site.mapUrl}
+                {...externalLinkAttrs()}
+                class="footer-link"
+              >
+                {t(locale, 'site.location')}
+              </a>
+            ) : (
+              <span class="footer-text">{t(locale, 'site.location')}</span>
+            )}
           </li>
         )}
         {!whatsappLink && !site.email && !site.location && (
@@ -110,6 +121,11 @@ const categories = CATEGORIES.map((c) => {
       <ul class="footer-list">
         <li>
           <a href={localePath('/', locale)} class="footer-link">{t(locale, 'footer.home')}</a>
+        </li>
+        <li>
+          <a href={localePath('/shipping-returns', locale)} class="footer-link">
+            {t(locale, 'policy.heading')}
+          </a>
         </li>
         {categories.map((c) => (
           <li>

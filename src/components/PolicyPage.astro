@@ -1,0 +1,100 @@
+---
+import Layout from './Layout.astro';
+import PolicySummary from './PolicySummary.astro';
+import { generalWhatsAppLink, externalLinkAttrs } from '../utils/whatsapp.js';
+import {
+  shippingReturnPolicyJsonLd,
+  breadcrumbJsonLd,
+} from '../utils/structured-data.js';
+import { t, localePath } from '../i18n/index.js';
+
+interface Props {
+  locale?: string;
+}
+
+const { locale: localeProp } = Astro.props;
+const locale = localeProp ?? Astro.currentLocale ?? 'en';
+
+const meta = {
+  title: `${t('en', 'policy.heading')} — ${t('en', 'site.name')}`,
+  description: t('en', 'policy.pageDescription'),
+  titleAr: `${t('ar', 'policy.heading')} — ${t('ar', 'site.name')}`,
+  descriptionAr: t('ar', 'policy.pageDescription'),
+  path: '/shipping-returns',
+  locale,
+  jsonLd: [
+    shippingReturnPolicyJsonLd(locale),
+    breadcrumbJsonLd(
+      [
+        { name: t(locale, 'shop.breadcrumbHome'), path: '/' },
+        { name: t(locale, 'policy.heading'), path: '/shipping-returns' },
+      ],
+      locale,
+    ),
+  ],
+};
+
+const whatsapp = generalWhatsAppLink(locale);
+---
+
+<Layout meta={meta} locale={locale} bodyClass="page-policy">
+  <section class="section" aria-labelledby="policy-heading">
+    <div class="container policy-container">
+      <nav class="breadcrumbs" aria-label={t(locale, 'nav.breadcrumb')}>
+        <a href={localePath('/', locale)}>{t(locale, 'shop.breadcrumbHome')}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{t(locale, 'policy.heading')}</span>
+      </nav>
+
+      <p class="eyebrow">{t(locale, 'policy.eyebrow')}</p>
+      <h1 id="policy-heading">{t(locale, 'policy.heading')}</h1>
+      <p class="lead policy-lead">{t(locale, 'policy.intro')}</p>
+
+      <div class="policy-card">
+        <PolicySummary locale={locale} showDetailsLink={false} />
+      </div>
+
+      {whatsapp && (
+        <p class="policy-cta">
+          <a href={whatsapp} {...externalLinkAttrs()} class="btn btn-whatsapp">
+            {t(locale, 'home.whatsappCta')}
+          </a>
+        </p>
+      )}
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .policy-container {
+    max-width: 760px;
+  }
+
+  .breadcrumbs {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: 0.88rem;
+    margin-bottom: var(--space-5);
+    color: var(--muted);
+  }
+
+  .breadcrumbs a {
+    color: var(--wine);
+  }
+
+  .policy-lead {
+    margin-bottom: var(--space-5);
+  }
+
+  .policy-card {
+    padding: var(--space-5);
+    background: var(--surface-soft);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+  }
+
+  .policy-cta {
+    margin-top: var(--space-5);
+  }
+</style>

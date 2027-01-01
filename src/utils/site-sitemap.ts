@@ -9,7 +9,7 @@
 import { SITE_ORIGIN } from '../config/site.js';
 import { products } from '../data/products.js';
 import { CATEGORIES } from '../data/types.js';
-import { locales } from '../i18n/translations.js';
+import { locales, defaultLocale } from '../i18n/translations.js';
 import { normalizeOrigin } from './paths.js';
 import {
   buildRobotsTxt,
@@ -18,14 +18,22 @@ import {
   type SitemapEntry,
 } from './sitemap.js';
 
-/** Ensure a page path has exactly one leading and one trailing slash. */
-function withSlashes(path: string): string {
+/**
+ * Canonical page path: root keeps its trailing slash, all other pages omit it
+ * to match the canonical/hreflang URLs and internal links.
+ */
+function canonicalPath(path: string): string {
   const trimmed = path.replace(/^\/+|\/+$/g, '');
-  return trimmed === '' ? '/' : `/${trimmed}/`;
+  return trimmed === '' ? '/' : `/${trimmed}`;
+}
+
+function localizedPath(locale: string, path: string): string {
+  const clean = canonicalPath(path);
+  return clean === '/' ? `/${locale}/` : `/${locale}${clean}`;
 }
 
 function localizedUrl(origin: string, locale: string, path: string): string {
-  return `${origin}/${locale}${withSlashes(path)}`;
+  return `${origin}${localizedPath(locale, path)}`;
 }
 
 /** All indexable page paths, with their sitemap hints. */
@@ -35,6 +43,8 @@ export const SITE_PAGES: ReadonlyArray<{
   priority: number;
 }> = [
   { path: '/', changefreq: 'weekly', priority: 1.0 },
+  { path: '/shop', changefreq: 'weekly', priority: 0.95 },
+  { path: '/shipping-returns', changefreq: 'monthly', priority: 0.6 },
   ...CATEGORIES.map((category) => ({
     path: `/shop/${category}`,
     changefreq: 'weekly' as const,
@@ -54,18 +64,24 @@ export function buildSiteSitemapEntries(
 ): SitemapEntry[] {
   const base = normalizeOrigin(origin);
   if (!base) return [];
-  return SITE_PAGES.map((page) => {
-    const alternates: SitemapAlternate[] = locales.map((locale) => ({
-      hreflang: locale,
-      href: localizedUrl(base, locale, page.path),
-    }));
-    return {
-      loc: `/en${withSlashes(page.path)}`,
+  return SITE_PAGES.flatMap((page) => {
+    const alternates: SitemapAlternate[] = [
+      ...locales.map((locale) => ({
+        hreflang: locale,
+        href: localizedUrl(base, locale, page.path),
+      })),
+      {
+        hreflang: 'x-default',
+        href: localizedUrl(base, defaultLocale, page.path),
+      },
+    ];
+    return locales.map((locale) => ({
+      loc: localizedPath(locale, page.path),
       alternates,
       lastmod,
       changefreq: page.changefreq,
       priority: page.priority,
-    };
+    }));
   });
 }
 

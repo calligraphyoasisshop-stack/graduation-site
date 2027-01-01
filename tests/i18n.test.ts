@@ -21,6 +21,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   t,
+  fill,
   locales,
   defaultLocale,
   localePath,
@@ -365,7 +366,7 @@ describe('Built site — bilingual trees (when build output is present)', () => 
     expect(productAr).toContain(localizedProduct(product, 'ar').name);
     expect(productAr).toContain(t('ar', 'colors.legend'));
     expect(productAr).toContain(t('ar', 'productPage.whatsapp'));
-    expect(productAr).toContain(t('ar', 'productPage.askQuestion'));
+    expect(productAr).not.toContain('اطرح سؤالًا');
     expect(productAr).toContain('المزيد من');
 
     const notFoundAr = readBuilt('ar/404.html')!;
@@ -458,17 +459,18 @@ describe('Built site — bilingual trees (when build output is present)', () => 
 
   pagesIt('emits locale-specific title, description, canonical and hreflang', () => {
     expect(homeEn).toContain(`<title>${t('en', 'seo.homeTitle')}</title>`);
-    expect(homeEn).toMatch(
-      /<meta name="description" content="[^"]*Browse Yara's Embroidery work/,
-    );
+    expect(homeEn).toContain(`content="${t('en', 'seo.homeDescription')}"`);
     expect(homeEn).toContain(
       '<link rel="canonical" href="https://yaraembroidery.com/en/" />',
     );
     expect(homeEn).toContain(
-      '<link rel="hreflang" hreflang="en" href="https://yaraembroidery.com/en/" />',
+      '<link rel="alternate" hreflang="en" href="https://yaraembroidery.com/en/" />',
     );
     expect(homeEn).toContain(
-      '<link rel="hreflang" hreflang="ar" href="https://yaraembroidery.com/ar/" />',
+      '<link rel="alternate" hreflang="ar" href="https://yaraembroidery.com/ar/" />',
+    );
+    expect(homeEn).toContain(
+      '<link rel="alternate" hreflang="x-default" href="https://yaraembroidery.com/en/" />',
     );
 
     expect(homeAr).toContain(`<title>${t('ar', 'seo.homeTitle')}</title>`);
@@ -477,27 +479,67 @@ describe('Built site — bilingual trees (when build output is present)', () => 
       '<link rel="canonical" href="https://yaraembroidery.com/ar/" />',
     );
     expect(homeAr).toContain(
-      '<link rel="hreflang" hreflang="en" href="https://yaraembroidery.com/en/" />',
+      '<link rel="alternate" hreflang="en" href="https://yaraembroidery.com/en/" />',
     );
     expect(homeAr).toContain(
-      '<link rel="hreflang" hreflang="ar" href="https://yaraembroidery.com/ar/" />',
+      '<link rel="alternate" hreflang="ar" href="https://yaraembroidery.com/ar/" />',
     );
+    expect(homeAr).toContain(
+      '<link rel="alternate" hreflang="x-default" href="https://yaraembroidery.com/en/" />',
+    );
+
+    const shopEn = readBuilt('en/shop/caps/index.html')!;
+    expect(shopEn).toContain(
+      `<title>Custom Graduation Caps in Lebanon | ${t('en', 'site.name')}</title>`,
+    );
+    expect(shopEn).toContain(
+      `content="${CATEGORY_META['caps'].blurb} Delivery to Beirut, Tripoli, Saida, Sour and Bekaa."`,
+    );
+    expect(shopEn).toContain(
+      '<link rel="canonical" href="https://yaraembroidery.com/en/shop/caps" />',
+    );
+    expect(shopEn).toContain(fill(t('en', 'shop.intro'), { plural: 'caps' }));
+    expect(shopEn).toContain(t('en', 'shop.faqDeliveryQ'));
+    expect(shopEn).toContain(t('en', 'shop.faqDeliveryA'));
+    expect(shopEn).toContain('"@type":"FAQPage"');
 
     const shopAr = readBuilt('ar/shop/caps/index.html')!;
     expect(shopAr).toContain(
-      `<title>${localizedCategoryMeta('caps', 'ar')!.plural} — ${t('ar', 'site.name')}</title>`,
+      `<title>${localizedCategoryMeta('caps', 'ar')!.plural} تخرج في لبنان — تطريز مخصّص | ${t('ar', 'site.name')}</title>`,
     );
-    expect(shopAr).toContain(`content="${CATEGORY_META['caps'].blurbAr}"`);
+    expect(shopAr).toContain(
+      `content="${CATEGORY_META['caps'].blurbAr} توصيل إلى بيروت وطرابلس وصيدا وصور والبقاع."`,
+    );
     expect(shopAr).toContain(
       '<link rel="canonical" href="https://yaraembroidery.com/ar/shop/caps" />',
     );
+    expect(shopAr).toContain(
+      fill(t('ar', 'shop.intro'), {
+        plural: localizedCategoryMeta('caps', 'ar')!.plural,
+      }),
+    );
+    expect(shopAr).toContain(t('ar', 'shop.faqDeliveryQ'));
+    expect(shopAr).toContain('"@type":"FAQPage"');
 
     const product = products.find((p) => p.slug === 'cap-crepe')!;
+    const productEn = readBuilt('en/products/cap-crepe/index.html')!;
+    expect(productEn).toContain(
+      `<title>Custom Crepe Graduation Cap in Lebanon | ${t('en', 'site.name')}</title>`,
+    );
+    expect(productEn).toContain(
+      'content="Custom graduation cap in crepe — personalized embroidery in Lebanon. Delivery to Beirut, Tripoli, Saida, Sour and Bekaa."',
+    );
+    expect(productEn).toContain(
+      '<link rel="canonical" href="https://yaraembroidery.com/en/products/cap-crepe" />',
+    );
+
     const productAr = readBuilt('ar/products/cap-crepe/index.html')!;
     expect(productAr).toContain(
-      `<title>${localizedProduct(product, 'ar').name} — ${t('ar', 'site.name')}</title>`,
+      `<title>${localizedProduct(product, 'ar').name} للتخرج في لبنان — تطريز مخصّص | ${t('ar', 'site.name')}</title>`,
     );
-    expect(productAr).toContain(`content="${localizedProduct(product, 'ar').shortDescription}"`);
+    expect(productAr).toContain(
+      `content="${localizedProduct(product, 'ar').name} للتخرج — تطريز مخصّص في لبنان. توصيل إلى بيروت وطرابلس وصيدا وصور والبقاع."`,
+    );
     expect(productAr).toContain(
       '<link rel="canonical" href="https://yaraembroidery.com/ar/products/cap-crepe" />',
     );

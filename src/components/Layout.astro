@@ -5,6 +5,7 @@ import '../styles/global.css';
 import { head } from '../utils/head.js';
 import type { PageMeta } from '../utils/head.js';
 import { t } from '../i18n/index.js';
+import { siteJsonLd } from '../utils/structured-data.js';
 
 interface Props {
   /** Page metadata for the <head> block. */
@@ -18,7 +19,16 @@ interface Props {
 const { meta, bodyClass, locale: localeProp } = Astro.props;
 const locale = localeProp ?? Astro.currentLocale ?? 'en';
 const dir = locale === 'ar' ? 'rtl' : 'ltr';
-const headHtml = head({ ...meta, locale: meta.locale ?? locale });
+const pageJsonLd = meta.jsonLd
+  ? Array.isArray(meta.jsonLd)
+    ? meta.jsonLd
+    : [meta.jsonLd]
+  : [];
+const headHtml = head({
+  ...meta,
+  locale: meta.locale ?? locale,
+  jsonLd: [siteJsonLd(locale), ...pageJsonLd],
+});
 const skipLabel = t(locale, 'a11y.skip');
 ---
 

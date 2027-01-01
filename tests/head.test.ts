@@ -34,7 +34,7 @@ import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
 
-import { head, absoluteUrl } from '../src/utils/head.js';
+import { head, absoluteUrl, absoluteImageUrl } from '../src/utils/head.js';
 import { site } from '../src/config/site.js';
 import { CATEGORIES } from '../src/data/types.js';
 
@@ -145,6 +145,47 @@ describe('head() helper — HTML block contract', () => {
     expect(sample).not.toMatch(/rel="canonical" href="\/(?!https?:)/i);
   });
 
+  it('emits absolute Open Graph and Twitter image tags with the default share image', () => {
+    const imageUrl = absoluteImageUrl(site.ogImage);
+    expect(imageUrl).toBe('https://yaraembroidery.com/images/og-cover.jpg');
+    expect(sample).toContain(`<meta property="og:image" content="${imageUrl}" />`);
+    expect(sample).toContain(`<meta name="twitter:image" content="${imageUrl}" />`);
+    expect(sample).toContain('<meta name="twitter:card" content="summary_large_image" />');
+    expect(sample).toContain(
+      `<meta property="og:image:alt" content="${site.ogImageAlt}" />`,
+    );
+  });
+
+  it('uses a page-specific social image and alt text when provided', () => {
+    const block = head({
+      title: 'T',
+      description: 'D',
+      path: '/products/stole-velvet',
+      image: '/images/products/stole-velvet-black-1.jpeg',
+      imageAlt: 'Velvet graduation stole',
+    });
+    expect(block).toContain(
+      '<meta property="og:image" content="https://yaraembroidery.com/images/products/stole-velvet-black-1.jpeg" />',
+    );
+    expect(block).toContain(
+      '<meta name="twitter:image" content="https://yaraembroidery.com/images/products/stole-velvet-black-1.jpeg" />',
+    );
+    expect(block).toContain(
+      '<meta property="og:image:alt" content="Velvet graduation stole" />',
+    );
+  });
+
+  it('emits a robots noindex tag only when requested', () => {
+    expect(sample).not.toContain('name="robots"');
+    const block = head({
+      title: 'T',
+      description: 'D',
+      path: '/404',
+      noindex: true,
+    });
+    expect(block).toContain('<meta name="robots" content="noindex" />');
+  });
+
   it('falls back to the site default title and description when empty', () => {
     const block = head({ title: '', description: '', path: '/' });
     expect(block).toContain(site.seo.title);
@@ -205,6 +246,40 @@ describe('Built site — document structure (when dist/ is present)', () => {
       expect((whole.match(/rel="canonical"/gi) ?? []).length).toBe(1);
     });
   }
+
+  pagesIt('marks 404 pages noindex and leaves normal pages indexable', () => {
+    const notFound = readBuilt('en/404/index.html') ?? readBuilt('404.html');
+    const home = readBuilt('en/index.html');
+    expect(notFound).not.toBeNull();
+    expect(home).not.toBeNull();
+    expect(notFound!).toContain('<meta name="robots" content="noindex" />');
+    expect(home!).not.toContain('name="robots"');
+  });
+
+  pagesIt('emits absolute social share image tags on every built page', () => {
+    for (const rel of pages) {
+      const html = readBuilt(rel);
+      expect(html, `expected ${rel} to exist in dist/`).not.toBeNull();
+      const doc = splitDocument(html!);
+      expect(doc, `${rel} should contain exactly one <head> and one <body>`).not.toBeNull();
+      expect(doc!.head).toMatch(
+        /<meta property="og:image" content="https:\/\/yaraembroidery\.com\/images\/[^"]+" \/>/,
+      );
+      expect(doc!.head).toMatch(
+        /<meta name="twitter:image" content="https:\/\/yaraembroidery\.com\/images\/[^"]+" \/>/,
+      );
+    }
+  });
+
+  pagesIt('uses the product photo as the social image on product pages', () => {
+    const html = readBuilt('en/products/stole-velvet/index.html');
+    expect(html).not.toBeNull();
+    const doc = splitDocument(html!);
+    expect(doc).not.toBeNull();
+    expect(doc!.head).toMatch(
+      /<meta property="og:image" content="https:\/\/yaraembroidery\.com\/images\/products\/stole-velvet-[^"]+" \/>/,
+    );
+  });
 
   pagesIt('renders the configured site name into the <title>', () => {
     const html = readBuilt('en/index.html');

@@ -7,12 +7,16 @@ export {
   findBySlug,
   byCategory,
   featuredOf,
+  featuredPerCategory,
+  categoryPreviewImage,
   productUrl,
   productSeoUrl,
   categorySeoUrl,
   homeSeoUrl,
 } from './data/products.js';
 export { products } from './data/products.js';
+export { shippingPolicy, returnPolicy } from './data/policies.js';
+export type { ShippingPolicy, ReturnPolicy } from './data/policies.js';
 export { colors, getColor, colorsForProduct } from './data/colors.js';
 export { CATEGORIES, CATEGORY_META, CAP_SUBCATEGORIES, CAP_SUBCATEGORY_META } from './data/types.js';
 export { STOLE_TYPES } from './data/stoleTypes.js';

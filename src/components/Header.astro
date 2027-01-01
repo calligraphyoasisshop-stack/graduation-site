@@ -102,18 +102,20 @@ const isActive = (path: string) =>
     border-bottom: 1px solid var(--line);
   }
   .header-inner {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-4);
     min-height: 68px;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     padding-block: var(--space-3);
   }
   .brand {
     display: inline-flex;
     align-items: center;
     gap: var(--space-3);
+    min-width: 0;
     text-decoration: none;
   }
   .brand-logo {
@@ -124,6 +126,7 @@ const isActive = (path: string) =>
   .brand-text {
     display: flex;
     flex-direction: column;
+    min-width: 0;
     line-height: 1.1;
   }
   .brand-name {
@@ -131,19 +134,25 @@ const isActive = (path: string) =>
     font-weight: 700;
     font-size: 1.1rem;
     color: var(--wine);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .brand-tag {
     font-size: 0.72rem;
     color: var(--muted);
     letter-spacing: 0.02em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   /* Mobile-first nav: hamburger menu */
   .site-nav {
-    position: relative;
     display: flex;
     align-items: center;
     gap: var(--space-2);
+    flex-shrink: 0;
   }
   .nav-toggle {
     position: absolute;
@@ -168,7 +177,8 @@ const isActive = (path: string) =>
   .nav-list {
     position: absolute;
     top: calc(100% + 10px);
-    inset-inline-end: 0;
+    inset-inline-end: var(--container-pad);
+    max-width: calc(100vw - var(--container-pad) * 2);
     min-width: 220px;
     margin: 0;
     padding: var(--space-2);
@@ -228,6 +238,7 @@ const isActive = (path: string) =>
       align-items: center;
       gap: var(--space-1);
       min-width: 0;
+      max-width: none;
       padding: 0;
       background: transparent;
       border: 0;

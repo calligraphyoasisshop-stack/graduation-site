@@ -84,7 +84,21 @@ describe('Built homepage — stole types catalogue (when build output is present
     path.join(ROOT, '.cloudflare', 'output', 'v1', 'workers', 'default', 'assets', 'index.html'),
   ];
   const homePath = candidates.find((p) => existsSync(p)) ?? null;
-  const home = homePath ? readFileSync(homePath, 'utf-8') : null;
+  let home: string | null = null;
+  if (homePath) {
+    const html = readFileSync(homePath, 'utf-8');
+    const dir = path.dirname(homePath);
+    const linkedCss = [...html.matchAll(/<link\b[^>]*>/g)]
+      .filter((m) => /rel=["']stylesheet["']/i.test(m[0]))
+      .map((m) => /href=["']([^"']+)["']/i.exec(m[0])?.[1])
+      .filter((href): href is string => Boolean(href))
+      .map((href) => {
+        const cssPath = path.join(dir, href.replace(/^\//, ''));
+        return existsSync(cssPath) ? readFileSync(cssPath, 'utf-8') : '';
+      })
+      .join('\n');
+    home = `${html}\n${linkedCss}`;
+  }
   const pagesIt = home ? it : it.skip;
 
   pagesIt('renders all five stole type images with their English names', () => {

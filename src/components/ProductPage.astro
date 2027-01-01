@@ -1,14 +1,15 @@
 ---
 import Layout from './Layout.astro';
 import ColorSwatches from './ColorSwatches.astro';
+import PolicySummary from './PolicySummary.astro';
+import { productJsonLd, breadcrumbJsonLd } from '../utils/structured-data.js';
 import { site } from '../config/site.js';
-import type { Product } from '../data/types.js';
+import { CATEGORY_META, type Product } from '../data/types.js';
 import { products, byCategory } from '../data/products.js';
 import { colorsForProduct } from '../data/colors.js';
 import {
   productWhatsAppLink,
   productMessage,
-  generalWhatsAppLink,
   baseUrl,
   externalLinkAttrs,
 } from '../utils/whatsapp.js';
@@ -44,19 +45,33 @@ const subcategory = product.subcategory
 const badgeMeta = subcategory ?? category;
 const colors = colorsForProduct(product.colorIds);
 const whatsapp = productWhatsAppLink(product, locale);
-const generalWhatsapp = generalWhatsAppLink(locale);
 
 // Gallery: primary image + optional `gallery` array (e.g. the `-N` cap variants).
 const gallery = [product.image, ...(product.gallery ?? [])];
 const showGallery = gallery.length > 1;
 
+const seoCategory = CATEGORY_META[product.category].name;
+
 const pageMeta = {
-  title: `${product.name} — ${site.name}`,
-  description: product.shortDescription,
-  titleAr: `${localizedAr.name} — ${t('ar', 'site.name')}`,
-  descriptionAr: localizedAr.shortDescription,
+  title: `Custom ${product.type} Graduation ${seoCategory} in Lebanon | ${site.name}`,
+  description: `Custom graduation ${seoCategory.toLowerCase()} in ${product.type.toLowerCase()} — personalized embroidery in Lebanon. Delivery to Beirut, Tripoli, Saida, Sour and Bekaa.`,
+  titleAr: `${localizedAr.name} للتخرج في لبنان — تطريز مخصّص | ${t('ar', 'site.name')}`,
+  descriptionAr: `${localizedAr.name} للتخرج — تطريز مخصّص في لبنان. توصيل إلى بيروت وطرابلس وصيدا وصور والبقاع.`,
+  image: product.image,
+  imageAlt: `${localized.name} — ${t(locale, 'site.name')}`,
   path: `/products/${product.slug}`,
   locale,
+  jsonLd: [
+    productJsonLd(product, locale),
+    breadcrumbJsonLd(
+      [
+        { name: t(locale, 'productPage.breadcrumbHome'), path: '/' },
+        { name: category.plural, path: `/shop/${product.category}` },
+        { name: localized.name, path: `/products/${product.slug}` },
+      ],
+      locale,
+    ),
+  ],
 };
 
 // Build the inline color→CTA enhancement as a plain-JS string in the
@@ -247,12 +262,6 @@ const colorCtaScript = `
             </p>
           )}
 
-          {localized.availabilityLabel && (
-            <p class="product-detail-availability">
-              <span class="badge">{localized.availabilityLabel}</span>
-            </p>
-          )}
-
           {product.price !== undefined && product.currency && (
             <p class="product-detail-price">
               <strong>
@@ -280,16 +289,14 @@ const colorCtaScript = `
                 {t(locale, 'productPage.whatsapp')}
               </a>
             )}
-            {generalWhatsapp && (
-              <a
-                href={generalWhatsapp}
-                {...externalLinkAttrs()}
-                class="btn btn-ghost btn-block"
-              >
-                {t(locale, 'productPage.askQuestion')}
-              </a>
-            )}
           </div>
+
+          <section class="product-policy" aria-labelledby="product-policy-heading">
+            <h2 id="product-policy-heading" class="product-policy-heading">
+              {t(locale, 'policy.heading')}
+            </h2>
+            <PolicySummary locale={locale} />
+          </section>
 
         </div>
       </div>
@@ -487,6 +494,17 @@ const colorCtaScript = `
 
   .product-detail-note {
     margin-top: var(--space-3);
+  }
+
+  .product-policy {
+    margin-top: var(--space-5);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--line);
+  }
+
+  .product-policy-heading {
+    font-size: 1rem;
+    margin-bottom: var(--space-3);
   }
 
   .related-section {

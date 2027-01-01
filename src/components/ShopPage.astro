@@ -2,10 +2,20 @@
 import Layout from './Layout.astro';
 import ProductCard from './ProductCard.astro';
 import { site } from '../config/site.js';
-import { products, byCategory, assertValidProducts } from '../data/products.js';
+import {
+  products,
+  byCategory,
+  categoryPreviewImage,
+  assertValidProducts,
+} from '../data/products.js';
 import { CATEGORY_META, type Category } from '../data/types.js';
 import { generalWhatsAppLink, externalLinkAttrs } from '../utils/whatsapp.js';
 import { t, fill, localePath, localizedCategoryMeta } from '../i18n/index.js';
+import {
+  collectionJsonLd,
+  breadcrumbJsonLd,
+  faqJsonLd,
+} from '../utils/structured-data.js';
 
 interface Props {
   category: Category;
@@ -26,18 +36,52 @@ const localized = localizedCategoryMeta(category, locale) ?? {
 };
 const localizedAr = localizedCategoryMeta(category, 'ar') ?? localized;
 const items = byCategory(products, category);
+const previewImage = categoryPreviewImage(products, category);
 const whatsapp = generalWhatsAppLink(locale);
 
+const ctaPlural =
+  locale === 'en' ? localized.plural.toLowerCase() : localized.plural;
+const intro = fill(t(locale, 'shop.intro'), { plural: ctaPlural });
+const faqItems = [
+  { question: t(locale, 'shop.faqDeliveryQ'), answer: t(locale, 'shop.faqDeliveryA') },
+  { question: t(locale, 'shop.faqTimeQ'), answer: t(locale, 'shop.faqTimeA') },
+  { question: t(locale, 'shop.faqCustomQ'), answer: t(locale, 'shop.faqCustomA') },
+  { question: t(locale, 'shop.faqOrderQ'), answer: t(locale, 'shop.faqOrderA') },
+];
+
+const deliveryEn = 'Delivery to Beirut, Tripoli, Saida, Sour and Bekaa.';
+const deliveryAr = 'توصيل إلى بيروت وطرابلس وصيدا وصور والبقاع.';
+
 const pageMeta = {
-  title: `${baseMeta.plural} — ${site.name}`,
-  description: baseMeta.blurb,
-  titleAr: `${localizedAr.plural} — ${t('ar', 'site.name')}`,
-  descriptionAr: baseMeta.blurbAr ?? baseMeta.blurb,
+  title: `Custom Graduation ${baseMeta.plural} in Lebanon | ${site.name}`,
+  description: `${baseMeta.blurb} ${deliveryEn}`,
+  titleAr: `${localizedAr.plural} تخرج في لبنان — تطريز مخصّص | ${t('ar', 'site.name')}`,
+  descriptionAr: `${localizedAr.blurb} ${deliveryAr}`,
+  image: previewImage ?? undefined,
+  imageAlt: `${localized.plural} — ${t(locale, 'site.name')}`,
   path: `/shop/${category}`,
   locale,
+  jsonLd: [
+    collectionJsonLd(
+      {
+        name: localized.plural,
+        description: localized.blurb,
+        path: `/shop/${category}`,
+        products: items,
+      },
+      locale,
+    ),
+    breadcrumbJsonLd(
+      [
+        { name: t(locale, 'shop.breadcrumbHome'), path: '/' },
+        { name: t(locale, 'shop.breadcrumbShop'), path: '/shop' },
+        { name: localized.plural, path: `/shop/${category}` },
+      ],
+      locale,
+    ),
+    faqJsonLd(faqItems),
+  ],
 };
-
-const ctaPlural = locale === 'en' ? localized.plural.toLowerCase() : localized.plural;
 ---
 
 <Layout meta={pageMeta} locale={locale} bodyClass="page-shop">
@@ -55,6 +99,7 @@ const ctaPlural = locale === 'en' ? localized.plural.toLowerCase() : localized.p
       <p class="shop-count muted">
         {fill(t(locale, 'home.stylesCount'), { count: String(items.length) })}
       </p>
+      <p class="shop-intro" dir="auto">{intro}</p>
 
       {items.length > 0 && (
         <div class="product-grid">
@@ -63,6 +108,22 @@ const ctaPlural = locale === 'en' ? localized.plural.toLowerCase() : localized.p
           ))}
         </div>
       )}
+    </div>
+  </section>
+
+  <section class="section shop-faq" aria-labelledby="shop-faq-heading">
+    <div class="container faq-container">
+      <h2 id="shop-faq-heading" class="section-heading">
+        {t(locale, 'shop.faqHeading')}
+      </h2>
+      <div class="faq-list">
+        {faqItems.map((item) => (
+          <details class="faq-item">
+            <summary>{item.question}</summary>
+            <p>{item.answer}</p>
+          </details>
+        ))}
+      </div>
     </div>
   </section>
 
@@ -107,7 +168,45 @@ const ctaPlural = locale === 'en' ? localized.plural.toLowerCase() : localized.p
 
   .shop-count {
     font-size: 0.88rem;
+    margin-bottom: var(--space-3);
+  }
+
+  .shop-intro {
+    max-width: 72ch;
+    line-height: 1.6;
     margin-bottom: var(--space-5);
+  }
+
+  .shop-faq {
+    background: var(--surface-soft);
+    border-top: 1px solid var(--line);
+  }
+
+  .faq-container {
+    max-width: 760px;
+  }
+
+  .faq-list {
+    display: grid;
+    gap: var(--space-2);
+    margin-top: var(--space-4);
+  }
+
+  .faq-item {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius, 8px);
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .faq-item summary {
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  .faq-item p {
+    margin-top: var(--space-2);
+    line-height: 1.6;
   }
 
   .product-grid {

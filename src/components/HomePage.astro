@@ -2,7 +2,12 @@
 import Layout from './Layout.astro';
 import ProductCard from './ProductCard.astro';
 import StoleTypesCatalogue from './StoleTypesCatalogue.astro';
-import { products, featuredOf, assertValidProducts } from '../data/products.js';
+import {
+  products,
+  featuredPerCategory,
+  categoryPreviewImage,
+  assertValidProducts,
+} from '../data/products.js';
 import { CATEGORIES } from '../data/types.js';
 import { generalWhatsAppLink, externalLinkAttrs } from '../utils/whatsapp.js';
 import { t, fill, localePath, localizedCategoryMeta } from '../i18n/index.js';
@@ -15,7 +20,7 @@ const { locale: localeProp } = Astro.props;
 const locale = localeProp ?? Astro.currentLocale ?? 'en';
 
 assertValidProducts(products);
-const featured = featuredOf(products);
+const featured = featuredPerCategory(products);
 const whatsapp = generalWhatsAppLink(locale);
 const meta = {
   title: t('en', 'seo.homeTitle'),
@@ -32,10 +37,11 @@ const meta = {
   <section class="hero" aria-labelledby="hero-heading">
     <div class="container">
       <p class="eyebrow">{t(locale, 'home.eyebrow')}</p>
-      <h1 id="hero-heading">{t(locale, 'site.name')}</h1>
+      <h1 id="hero-heading">{t(locale, 'home.heading')}</h1>
       <p class="lead">{t(locale, 'site.description')}</p>
+      <p class="hero-delivery muted">{t(locale, 'home.deliveryNote')}</p>
       <div class="hero-actions">
-        <a href={localePath('/shop/stoles', locale)} class="btn btn-primary">
+        <a href={localePath('/shop', locale)} class="btn btn-primary">
           {t(locale, 'home.cta')}
         </a>
         {whatsapp && (
@@ -68,13 +74,28 @@ const meta = {
         {CATEGORIES.map((c) => {
           const meta = localizedCategoryMeta(c, locale);
           const count = products.filter((p) => p.category === c).length;
+          const preview = categoryPreviewImage(products, c);
           return (
             <a href={localePath(`/shop/${c}`, locale)} class="category-tile">
-              <span class="category-tile-name">{meta?.plural ?? c}</span>
-              <span class="category-tile-blurb muted">{meta?.blurb ?? ''}</span>
-              <span class="category-tile-count badge">
-                {fill(t(locale, 'home.stylesCount'), { count: String(count) })}
-              </span>
+              {preview && (
+                <div class="category-tile-media">
+                  <img
+                    src={preview}
+                    alt=""
+                    width="1200"
+                    height="1600"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
+              )}
+              <div class="category-tile-body">
+                <h3 class="category-tile-name">{meta?.plural ?? c}</h3>
+                <p class="category-tile-blurb muted">{meta?.blurb ?? ''}</p>
+                <span class="category-tile-count badge">
+                  {fill(t(locale, 'home.stylesCount'), { count: String(count) })}
+                </span>
+              </div>
             </a>
           );
         })}
@@ -102,7 +123,7 @@ const meta = {
       <h2 id="cta-heading">{t(locale, 'home.ready')}</h2>
       <p class="lead">{t(locale, 'home.readyBody')}</p>
       <div class="cta-actions">
-        <a href={localePath('/shop/stoles', locale)} class="btn btn-primary">
+        <a href={localePath('/shop', locale)} class="btn btn-primary">
           {t(locale, 'buttons.viewAll')}
         </a>
         {whatsapp && (
@@ -131,6 +152,12 @@ const meta = {
   }
 
   .hero .lead {
+    margin-bottom: var(--space-3);
+  }
+
+  .hero-delivery {
+    font-size: 0.92rem;
+    line-height: 1.5;
     margin-bottom: var(--space-5);
   }
 
@@ -159,13 +186,33 @@ const meta = {
   .category-tile {
     display: flex;
     flex-direction: column;
-    gap: var(--space-2);
-    padding: var(--space-5);
     background: var(--surface-soft);
     border: 1px solid var(--line);
     border-radius: var(--radius-lg);
+    overflow: hidden;
     transition: box-shadow 0.15s ease, transform 0.15s ease, border-color 0.15s ease;
     color: inherit;
+  }
+
+  .category-tile-media {
+    display: block;
+    aspect-ratio: 3 / 4;
+    overflow: hidden;
+    background: var(--white);
+  }
+
+  .category-tile-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .category-tile-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    flex: 1;
+    padding: var(--space-5);
   }
 
   .category-tile:hover,
@@ -177,6 +224,7 @@ const meta = {
   }
 
   .category-tile-name {
+    display: block;
     font-family: var(--font-serif);
     font-size: 1.25rem;
     font-weight: 700;
@@ -184,6 +232,7 @@ const meta = {
   }
 
   .category-tile-blurb {
+    display: block;
     font-size: 0.88rem;
     line-height: 1.45;
     flex: 1;

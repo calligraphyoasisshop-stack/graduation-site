@@ -27,8 +27,14 @@ export interface SiteConfig {
   facebook?: SocialLink;
   /** Optional email address, e.g. "hello@example.com". */
   email?: string;
-  /** Optional free-text location, e.g. "Sana'a, Yemen". */
+  /** Optional free-text location, e.g. "Bekaa, Lebanon". */
   location?: string;
+  /** Public Google Maps link for the shop location. */
+  mapUrl?: string;
+  /** Default social share image path under public/ (1200x630 recommended). */
+  ogImage?: string;
+  /** Default alt text for the social share image. */
+  ogImageAlt?: string;
 
   /** Default SEO title and description used when a page sets none. */
   seo: {
@@ -42,9 +48,9 @@ export interface SiteConfig {
 
 export const site: SiteConfig = {
   name: "Yara's Embroidery",
-  tagline: 'Custom embroidery & stitch work — made with care.',
+  tagline: 'Custom graduation stoles, caps & robes — embroidered in Lebanon.',
   description:
-    "Yara's Embroidery — custom embroidery, monograms, and stitched designs on fabric. Browse our work and reach out on WhatsApp to enquire.",
+    "Yara's Embroidery — custom graduation embroidery in Lebanon: stoles, caps and robes, delivered across Lebanon, including Beirut, Tripoli, Saida and Sour.",
   whatsapp: '96176009817',
   instagram: {
     url: 'https://www.instagram.com/yaraembroiderymagic/',
@@ -53,12 +59,16 @@ export const site: SiteConfig = {
     url: 'https://www.facebook.com/people/Yaras-Embroidery-Magic',
   },
   // email: 'hello@example.com',
-  // location: 'Sana\u2019a, Yemen',
+  location: 'Bekaa, Lebanon',
+  mapUrl: 'https://maps.app.goo.gl/PY8jPTSSiJXJLAr3A',
+  ogImage: '/images/og-cover.jpg',
+  ogImageAlt:
+    'Black and gold embroidered graduation stole and cap with 2026 lettering',
 
   seo: {
-    title: "Yara's Embroidery — Custom Embroidery & Stitch Work",
+    title: "Graduation Stoles, Caps and Robes in Lebanon | Yara's Embroidery",
     description:
-      "Browse Yara's Embroidery work — custom embroidery, monograms, and stitched designs. View available colors and send an enquiry on WhatsApp.",
+      "Custom graduation embroidery in Lebanon: stoles, caps and robes made to order in the Bekaa. Delivery to Beirut, Tripoli, Saida, Sour and more.",
   },
 
   sampleContentNote:

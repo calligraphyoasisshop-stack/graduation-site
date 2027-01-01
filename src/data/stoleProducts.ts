@@ -233,8 +233,6 @@ function deriveProducts(images: string[]): Product[] {
       colorIds,
       colorImages,
       featured: FEATURED_SLUGS.has(slug),
-      availabilityLabel: 'Sample',
-      availabilityLabelAr: 'عيّنة',
     });
   }
 

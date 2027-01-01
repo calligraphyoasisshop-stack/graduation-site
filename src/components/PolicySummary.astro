@@ -1,0 +1,86 @@
+---
+import { t, localePath } from '../i18n/index.js';
+
+interface Props {
+  locale?: string;
+  showDetailsLink?: boolean;
+}
+
+const { locale: localeProp, showDetailsLink = true } = Astro.props;
+const locale = localeProp ?? Astro.currentLocale ?? 'en';
+
+const items = [
+  { label: t(locale, 'policy.deliveryTime'), value: t(locale, 'policy.deliveryTimeValue') },
+  { label: t(locale, 'policy.shippingCost'), value: t(locale, 'policy.shippingCostValue') },
+  { label: t(locale, 'policy.returnWindow'), value: t(locale, 'policy.returnWindowValue') },
+  { label: t(locale, 'policy.returnCost'), value: t(locale, 'policy.returnCostValue') },
+];
+---
+
+<dl class="policy-list">
+  {items.map((item) => (
+    <div class="policy-item">
+      <dt>{item.label}</dt>
+      <dd>{item.value}</dd>
+    </div>
+  ))}
+</dl>
+<p class="policy-note muted">{t(locale, 'policy.returnsNote')}</p>
+{showDetailsLink && (
+  <p class="policy-more">
+    <a href={localePath('/shipping-returns', locale)}>{t(locale, 'policy.detailsLink')}</a>
+  </p>
+)}
+
+<style>
+  .policy-list {
+    margin: 0;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-3);
+  }
+
+  .policy-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  @media (min-width: 560px) {
+    .policy-list {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .policy-list dt {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--mauve);
+  }
+
+  .policy-list dd {
+    margin: 0;
+    font-size: 0.92rem;
+    line-height: 1.45;
+    color: var(--wine);
+  }
+
+  .policy-note {
+    margin-top: var(--space-4);
+    font-size: 0.84rem;
+    line-height: 1.5;
+  }
+
+  .policy-more {
+    margin-top: var(--space-3);
+    font-size: 0.88rem;
+  }
+
+  .policy-more a {
+    color: var(--wine);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+</style>
