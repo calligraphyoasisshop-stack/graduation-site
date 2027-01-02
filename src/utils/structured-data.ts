@@ -14,18 +14,18 @@ import {
   localizedProduct,
   localizedCategoryMeta,
 } from '../i18n/translations.js';
-import { normalizeOrigin } from './paths.js';
+import { assetPath, normalizeOrigin } from './paths.js';
 
 function siteOrigin(): string {
   return normalizeOrigin(SITE_ORIGIN) ?? SITE_ORIGIN;
 }
 
 function businessId(): string {
-  return `${siteOrigin()}/#business`;
+  return `${siteOrigin()}${assetPath('/')}/#business`;
 }
 
 function websiteId(): string {
-  return `${siteOrigin()}/#website`;
+  return `${siteOrigin()}${assetPath('/')}/#website`;
 }
 
 /** Absolute URL for a localized site path. */
@@ -61,8 +61,8 @@ export function siteJsonLd(locale: string): Record<string, unknown> {
     name: t(locale, 'site.name'),
     description: t(locale, 'site.description'),
     url: absoluteSiteUrl('/', locale),
-    image: `${origin}/images/logo/logo.png`,
-    logo: `${origin}/images/logo/logo.png`,
+    image: `${origin}${assetPath('images/logo/logo.png')}`,
+    logo: `${origin}${assetPath('images/logo/logo.png')}`,
     address: {
       '@type': 'PostalAddress',
       addressRegion: 'Bekaa',

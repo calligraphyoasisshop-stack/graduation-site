@@ -29,11 +29,11 @@ import type { Product } from '../src/data/types.js';
 
 describe('assetPath', () => {
   it('adds a leading slash when missing', () => {
-    expect(assetPath('images/products/x.png')).toBe('/images/products/x.png');
+    expect(assetPath('images/products/x.png')).toBe('/graduation/images/products/x.png');
   });
 
   it('preserves an existing leading slash', () => {
-    expect(assetPath('/images/products/x.png')).toBe('/images/products/x.png');
+    expect(assetPath('/images/products/x.png')).toBe('/graduation/images/products/x.png');
   });
 });
 
@@ -181,10 +181,10 @@ describe('validateProducts — negative cases', () => {
 
 describe('head helper', () => {
   it('builds an absolute URL from the configured origin (locale-prefixed)', () => {
-    expect(absoluteUrl('/', 'en')).toBe('https://yaraembroidery.com/en/');
-    expect(absoluteUrl('/', 'ar')).toBe('https://yaraembroidery.com/ar/');
+    expect(absoluteUrl('/', 'en')).toBe('https://yaraembroidery.com/graduation/en/');
+    expect(absoluteUrl('/', 'ar')).toBe('https://yaraembroidery.com/graduation/ar/');
     expect(absoluteUrl('/products/velvet-stole', 'en')).toBe(
-      'https://yaraembroidery.com/en/products/velvet-stole',
+      'https://yaraembroidery.com/graduation/en/products/velvet-stole',
     );
   });
 
@@ -213,7 +213,7 @@ describe('SEO URL helpers', () => {
 
   it('builds an absolute product URL from a valid origin', () => {
     expect(productUrl(first, 'https://example.com')).toBe(
-      `https://example.com/products/${first.slug}`,
+      `https://example.com/graduation/products/${first.slug}`,
     );
   });
 
@@ -222,12 +222,12 @@ describe('SEO URL helpers', () => {
   });
 
   it('uses the configured SITE_ORIGIN for productSeoUrl (locale-prefixed)', () => {
-    expect(productSeoUrl(first.slug, 'en')).toContain('/en/products/');
-    expect(productSeoUrl(first.slug, 'ar')).toContain('/ar/products/');
+    expect(productSeoUrl(first.slug, 'en')).toContain('/graduation/en/products/');
+    expect(productSeoUrl(first.slug, 'ar')).toContain('/graduation/ar/products/');
   });
 
   it('uses the configured SITE_ORIGIN for categorySeoUrl (locale-prefixed)', () => {
-    expect(categorySeoUrl('stoles', 'en')).toContain('/en/shop/stoles');
-    expect(categorySeoUrl('stoles', 'ar')).toContain('/ar/shop/stoles');
+    expect(categorySeoUrl('stoles', 'en')).toContain('/graduation/en/shop/stoles');
+    expect(categorySeoUrl('stoles', 'ar')).toContain('/graduation/ar/shop/stoles');
   });
 });

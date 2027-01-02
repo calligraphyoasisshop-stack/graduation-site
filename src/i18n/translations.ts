@@ -21,7 +21,8 @@ import {
   CATEGORIES,
   CATEGORY_META,
 } from '../data/types.js';
-import { SITE_ORIGIN } from '../config/site.js';
+import { BASE_PATH, SITE_ORIGIN } from '../config/site.js';
+import { stripBase } from '../utils/paths.js';
 
 export const locales = ['en', 'ar'] as const;
 export type Locale = (typeof locales)[number];
@@ -462,18 +463,21 @@ function stripLocalePrefix(path: string): string {
 }
 
 /**
- * Build a locale-prefixed site path from a possibly already-prefixed path.
+ * Build a locale-prefixed site path under the sub-site base path from a
+ * possibly already base/locale-prefixed path.
  *
- *   localePath('/shop/stoles', 'en')            => '/en/shop/stoles'
- *   localePath('/en/shop/stoles', 'ar')         => '/ar/shop/stoles'
- *   localePath('/', 'ar')                       => '/ar/'
- *   localePath('/en/', 'en')                    => '/en/'
+ *   localePath('/shop/stoles', 'en')                     => '/graduation/en/shop/stoles'
+ *   localePath('/en/shop/stoles', 'ar')                  => '/graduation/ar/shop/stoles'
+ *   localePath('/graduation/en/shop/stoles', 'ar')       => '/graduation/ar/shop/stoles'
+ *   localePath('/', 'ar')                                => '/graduation/ar/'
+ *   localePath('/en/', 'en')                             => '/graduation/en/'
  */
 export function localePath(path: string, locale: string): string {
-  const clean = normalizePath(path);
-  if (!KNOWN_LOCALES.has(locale)) return clean === '/' ? `/${defaultLocale}/` : `/${defaultLocale}${clean}`;
-  if (clean === '/') return `/${locale}/`;
-  return `/${locale}${stripLocalePrefix(clean)}`;
+  const clean = normalizePath(stripBase(normalizePath(path)));
+  const loc = KNOWN_LOCALES.has(locale) ? locale : defaultLocale;
+  const localized =
+    clean === '/' ? `/${loc}/` : `/${loc}${stripLocalePrefix(clean)}`;
+  return `${BASE_PATH}${localized}`;
 }
 
 /**
@@ -551,7 +555,7 @@ export function localizedCategoryMeta(
  */
 export function productUrlFor(slug: string, locale: string): string {
   const l = KNOWN_LOCALES.has(locale) ? locale : defaultLocale;
-  return `${SITE_ORIGIN}/${l}/products/${slug}`;
+  return `${SITE_ORIGIN}${BASE_PATH}/${l}/products/${slug}`;
 }
 
 /**
@@ -596,7 +600,7 @@ export function capSubcategoriesForLocale(locale: string): Array<{
 
 /** Return the locale prefix of a pathname, or `null` for unprefixed paths. */
 export function pathLocale(pathname: string): string | null {
-  const m = /^\/(en|ar)(?:\/|$)/.exec(pathname);
+  const m = /^\/(en|ar)(?:\/|$)/.exec(stripBase(pathname || '/'));
   return m ? m[1]! : null;
 }
 
@@ -618,9 +622,13 @@ export function localeRedirectTarget(
 ): string | null {
   const path = pathname || '/';
   if (pathLocale(path)) return null;
-  if (preferred === 'ar') return path === '/' ? '/ar/' : `/ar${path}`;
-  if (preferred === 'en' && path !== '/') {
-    return `/en${path.startsWith('/') ? path : `/${path}`}`;
+  if (!preferred) return null;
+  const rest = normalizePath(stripBase(path));
+  if (preferred === 'ar') {
+    return rest === '/' ? `${BASE_PATH}/ar/` : `${BASE_PATH}/ar${rest}`;
+  }
+  if (preferred === 'en' && rest !== '/') {
+    return `${BASE_PATH}/en${rest}`;
   }
   return null;
 }

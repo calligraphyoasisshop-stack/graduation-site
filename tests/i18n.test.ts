@@ -154,12 +154,14 @@ describe('t() translation lookup', () => {
 
 describe('locale path helpers', () => {
   it('localePath prefixes the given locale and strips any existing locale prefix', () => {
-    expect(localePath('/', 'ar')).toBe('/ar/');
-    expect(localePath('/en/', 'en')).toBe('/en/');
-    expect(localePath('/en/shop/stoles', 'ar')).toBe('/ar/shop/stoles');
-    expect(localePath('/shop/stoles', 'en')).toBe('/en/shop/stoles');
-    expect(localePath('/products/slug', 'ar')).toBe('/ar/products/slug');
-    expect(localePath('/404', 'ar')).toBe('/ar/404');
+    expect(localePath('/', 'ar')).toBe('/graduation/ar/');
+    expect(localePath('/en/', 'en')).toBe('/graduation/en/');
+    expect(localePath('/graduation/en/', 'en')).toBe('/graduation/en/');
+    expect(localePath('/en/shop/stoles', 'ar')).toBe('/graduation/ar/shop/stoles');
+    expect(localePath('/shop/stoles', 'en')).toBe('/graduation/en/shop/stoles');
+    expect(localePath('/products/slug', 'ar')).toBe('/graduation/ar/products/slug');
+    expect(localePath('/404', 'ar')).toBe('/graduation/ar/404');
+    expect(localePath('/graduation/en/shop/stoles', 'ar')).toBe('/graduation/ar/shop/stoles');
   });
 
   it('counterpartLocale returns the other locale (idempotent at the edges)', () => {
@@ -173,8 +175,8 @@ describe('locale path helpers', () => {
     expect(alts).toHaveLength(2);
     const en = alts.find((a) => a.locale === 'en')!;
     const ar = alts.find((a) => a.locale === 'ar')!;
-    expect(en.url).toBe('https://yaraembroidery.com/en/products/velvet-stole');
-    expect(ar.url).toBe('https://yaraembroidery.com/ar/products/velvet-stole');
+    expect(en.url).toBe('https://yaraembroidery.com/graduation/en/products/velvet-stole');
+    expect(ar.url).toBe('https://yaraembroidery.com/graduation/ar/products/velvet-stole');
   });
 });
 
@@ -226,13 +228,13 @@ describe('localized catalogue accessors', () => {
 
   it('productUrlFor returns locale-prefixed absolute URLs', () => {
     expect(productUrlFor('velvet-stole', 'ar')).toBe(
-      'https://yaraembroidery.com/ar/products/velvet-stole',
+      'https://yaraembroidery.com/graduation/ar/products/velvet-stole',
     );
     expect(productUrlFor('velvet-stole', 'en')).toBe(
-      'https://yaraembroidery.com/en/products/velvet-stole',
+      'https://yaraembroidery.com/graduation/en/products/velvet-stole',
     );
     expect(productUrlFor('velvet-stole', 'zz')).toBe(
-      'https://yaraembroidery.com/en/products/velvet-stole',
+      'https://yaraembroidery.com/graduation/en/products/velvet-stole',
     );
   });
 
@@ -263,6 +265,9 @@ describe('localized catalogue accessors', () => {
 describe('language preference helpers', () => {
   it('reads the locale prefix from a pathname', () => {
     expect(pathLocale('/en/')).toBe('en');
+    expect(pathLocale('/graduation/en/')).toBe('en');
+    expect(pathLocale('/graduation/ar/products/velvet-stole')).toBe('ar');
+    expect(pathLocale('/graduation/')).toBeNull();
     expect(pathLocale('/ar/products/velvet-stole')).toBe('ar');
     expect(pathLocale('/en')).toBe('en');
     expect(pathLocale('/')).toBeNull();
@@ -279,15 +284,19 @@ describe('language preference helpers', () => {
   });
 
   it('redirects unprefixed paths using the stored preference, never localized paths', () => {
-    expect(localeRedirectTarget('/', 'ar')).toBe('/ar/');
+    expect(localeRedirectTarget('/', 'ar')).toBe('/graduation/ar/');
     expect(localeRedirectTarget('/', 'en')).toBeNull();
+    expect(localeRedirectTarget('/graduation/', 'ar')).toBe('/graduation/ar/');
+    expect(localeRedirectTarget('/graduation', 'ar')).toBe('/graduation/ar/');
     expect(localeRedirectTarget('/', null)).toBeNull();
-    expect(localeRedirectTarget('/shop/stoles', 'ar')).toBe('/ar/shop/stoles');
-    expect(localeRedirectTarget('/shop/stoles', 'en')).toBe('/en/shop/stoles');
+    expect(localeRedirectTarget('/shop/stoles', 'ar')).toBe('/graduation/ar/shop/stoles');
+    expect(localeRedirectTarget('/shop/stoles', 'en')).toBe('/graduation/en/shop/stoles');
     expect(localeRedirectTarget('/shop/stoles', null)).toBeNull();
     // Direct localized URLs are authoritative (no redirect).
-    expect(localeRedirectTarget('/en/shop/stoles', 'ar')).toBeNull();
-    expect(localeRedirectTarget('/ar/shop/stoles', 'en')).toBeNull();
+    expect(localeRedirectTarget('/graduation/shop/stoles', 'ar')).toBe('/graduation/ar/shop/stoles');
+    expect(localeRedirectTarget('/graduation/shop/stoles', 'en')).toBe('/graduation/en/shop/stoles');
+    expect(localeRedirectTarget('/graduation/en/shop/stoles', 'ar')).toBeNull();
+    expect(localeRedirectTarget('/graduation/ar/shop/stoles', 'en')).toBeNull();
   });
 });
 
@@ -305,8 +314,8 @@ function readBuiltCss(): string {
 }
 
 describe('Built site — bilingual trees (when build output is present)', () => {
-  const homeEn = readBuilt('en/index.html');
-  const homeAr = readBuilt('ar/index.html');
+  const homeEn = readBuilt('graduation/en/index.html');
+  const homeAr = readBuilt('graduation/ar/index.html');
   // Skip the whole suite when there is no build to inspect.
   const pagesIt = homeEn && homeAr ? it : it.skip;
 
@@ -315,26 +324,26 @@ describe('Built site — bilingual trees (when build output is present)', () => 
     expect(homeAr).not.toBeNull();
     // Every category and product page exists in both locales.
     for (const c of CATEGORIES) {
-      expect(builtExists(`en/shop/${c}/index.html`), `en/shop/${c}`).toBe(true);
-      expect(builtExists(`ar/shop/${c}/index.html`), `ar/shop/${c}`).toBe(true);
+      expect(builtExists(`graduation/en/shop/${c}/index.html`), `en/shop/${c}`).toBe(true);
+      expect(builtExists(`graduation/ar/shop/${c}/index.html`), `ar/shop/${c}`).toBe(true);
     }
     for (const p of products) {
-      expect(builtExists(`en/products/${p.slug}/index.html`), `en product ${p.slug}`).toBe(true);
-      expect(builtExists(`ar/products/${p.slug}/index.html`), `ar product ${p.slug}`).toBe(true);
+      expect(builtExists(`graduation/en/products/${p.slug}/index.html`), `en product ${p.slug}`).toBe(true);
+      expect(builtExists(`graduation/ar/products/${p.slug}/index.html`), `ar product ${p.slug}`).toBe(true);
     }
-    expect(builtExists('en/404.html')).toBe(true);
-    expect(builtExists('ar/404.html')).toBe(true);
+    expect(builtExists('graduation/en/404.html')).toBe(true);
+    expect(builtExists('graduation/ar/404.html')).toBe(true);
   });
 
   pagesIt('sets <html lang dir> per locale', () => {
     expect(homeEn).toMatch(/<html[^>]*lang="en"[^>]*dir="ltr"/);
     expect(homeAr).toMatch(/<html[^>]*lang="ar"[^>]*dir="rtl"/);
-    const shopEn = readBuilt('en/shop/caps/index.html')!;
-    const shopAr = readBuilt('ar/shop/caps/index.html')!;
-    const productEn = readBuilt('en/products/cap-crepe/index.html')!;
-    const productAr = readBuilt('ar/products/cap-crepe/index.html')!;
-    const notFoundEn = readBuilt('en/404.html')!;
-    const notFoundAr = readBuilt('ar/404.html')!;
+    const shopEn = readBuilt('graduation/en/shop/caps/index.html')!;
+    const shopAr = readBuilt('graduation/ar/shop/caps/index.html')!;
+    const productEn = readBuilt('graduation/en/products/cap-crepe/index.html')!;
+    const productAr = readBuilt('graduation/ar/products/cap-crepe/index.html')!;
+    const notFoundEn = readBuilt('graduation/en/404.html')!;
+    const notFoundAr = readBuilt('graduation/ar/404.html')!;
     expect(shopEn).toMatch(/<html[^>]*lang="en"[^>]*dir="ltr"/);
     expect(shopAr).toMatch(/<html[^>]*lang="ar"[^>]*dir="rtl"/);
     expect(productEn).toMatch(/<html[^>]*lang="en"[^>]*dir="ltr"/);
@@ -349,7 +358,7 @@ describe('Built site — bilingual trees (when build output is present)', () => 
     expect(homeAr).toContain(t('ar', 'home.shopByCategory'));
     expect(homeAr).toContain(t('ar', 'home.featured'));
 
-    const shopAr = readBuilt('ar/shop/caps/index.html')!;
+    const shopAr = readBuilt('graduation/ar/shop/caps/index.html')!;
     expect(shopAr).toContain(localizedCategoryMeta('caps', 'ar')!.plural);
     expect(shopAr).toContain(t('ar', 'shop.eyebrow'));
     // Each cap fabric appears as one product; its card badges with the
@@ -361,7 +370,7 @@ describe('Built site — bilingual trees (when build output is present)', () => 
     expect(shopAr).toContain(CAP_SUBCATEGORY_META['cap-crepe'].nameAr!);
     expect(shopAr).toContain(CAP_SUBCATEGORY_META['cap-velvet'].nameAr!);
 
-    const productAr = readBuilt('ar/products/stole-velvet/index.html')!;
+    const productAr = readBuilt('graduation/ar/products/stole-velvet/index.html')!;
     const product = products.find((p) => p.slug === 'stole-velvet')!;
     expect(productAr).toContain(localizedProduct(product, 'ar').name);
     expect(productAr).toContain(t('ar', 'colors.legend'));
@@ -369,7 +378,7 @@ describe('Built site — bilingual trees (when build output is present)', () => 
     expect(productAr).not.toContain('اطرح سؤالًا');
     expect(productAr).toContain('المزيد من');
 
-    const notFoundAr = readBuilt('ar/404.html')!;
+    const notFoundAr = readBuilt('graduation/ar/404.html')!;
     expect(notFoundAr).toContain(t('ar', 'notFound.title'));
     expect(notFoundAr).toContain(t('ar', 'notFound.backHome'));
   });
@@ -380,7 +389,7 @@ describe('Built site — bilingual trees (when build output is present)', () => 
     expect(homeEn).toContain(t('en', 'home.shopByCategory'));
     expect(homeEn).toContain(t('en', 'home.featured'));
 
-    const shopEn = readBuilt('en/shop/caps/index.html')!;
+    const shopEn = readBuilt('graduation/en/shop/caps/index.html')!;
     expect(shopEn).toContain(CATEGORY_META['caps'].plural);
     expect(shopEn).toContain(t('en', 'shop.eyebrow'));
     // Each cap fabric appears as one product; its card badges with the
@@ -392,7 +401,7 @@ describe('Built site — bilingual trees (when build output is present)', () => 
     expect(shopEn).toContain(CAP_SUBCATEGORY_META['cap-crepe'].plural);
     expect(shopEn).toContain(CAP_SUBCATEGORY_META['cap-velvet'].plural);
 
-    const productEn = readBuilt('en/products/cap-crepe/index.html')!;
+    const productEn = readBuilt('graduation/en/products/cap-crepe/index.html')!;
     const product = products.find((p) => p.slug === 'cap-crepe')!;
     expect(productEn).toContain(product.name);
     expect(productEn).toContain(t('en', 'colors.legend'));
@@ -400,8 +409,8 @@ describe('Built site — bilingual trees (when build output is present)', () => 
   });
 
   pagesIt('shows only one top-level caps category, with velvet/crepe nested under it', () => {
-    expect(homeEn).toContain('href="/en/shop/caps"');
-    expect(homeAr).toContain('href="/ar/shop/caps"');
+    expect(homeEn).toContain('href="/graduation/en/shop/caps"');
+    expect(homeAr).toContain('href="/graduation/ar/shop/caps"');
     for (const html of [homeEn!, homeAr!]) {
       expect(html).not.toContain('/shop/cap-crepe');
       expect(html).not.toContain('/shop/cap-velvet');
@@ -409,34 +418,34 @@ describe('Built site — bilingual trees (when build output is present)', () => 
   });
 
   pagesIt('shows the language switcher with the counterpart locale link', () => {
-    expect(homeEn).toMatch(/href="\/ar\/"/);
-    expect(homeAr).toMatch(/href="\/en\/"/);
+    expect(homeEn).toMatch(/href="\/graduation\/ar\/"/);
+    expect(homeAr).toMatch(/href="\/graduation\/en\/"/);
     // Current language is marked active for both UI and assistive tech.
     expect(homeEn).toMatch(
-      /<a[^>]*href="\/en\/"[^>]*class="lang-link is-active"[^>]*aria-current="page"[^>]*data-lang-switch="en"/,
+      /<a[^>]*href="\/graduation\/en\/"[^>]*class="lang-link is-active"[^>]*aria-current="page"[^>]*data-lang-switch="en"/,
     );
-    expect(homeEn).toMatch(/<a[^>]*href="\/ar\/"[^>]*data-lang-switch="ar"/);
+    expect(homeEn).toMatch(/<a[^>]*href="\/graduation\/ar\/"[^>]*data-lang-switch="ar"/);
     expect(homeAr).toMatch(
-      /<a[^>]*href="\/ar\/"[^>]*class="lang-link is-active"[^>]*aria-current="page"[^>]*data-lang-switch="ar"/,
+      /<a[^>]*href="\/graduation\/ar\/"[^>]*class="lang-link is-active"[^>]*aria-current="page"[^>]*data-lang-switch="ar"/,
     );
-    expect(homeAr).toMatch(/<a[^>]*href="\/en\/"[^>]*data-lang-switch="en"/);
+    expect(homeAr).toMatch(/<a[^>]*href="\/graduation\/en\/"[^>]*data-lang-switch="en"/);
   });
 
   pagesIt('preserves the equivalent localized path when switching', () => {
-    const shopEn = readBuilt('en/shop/caps/index.html')!;
-    const shopAr = readBuilt('ar/shop/caps/index.html')!;
-    expect(shopEn).toContain('href="/ar/shop/caps"');
-    expect(shopAr).toContain('href="/en/shop/caps"');
+    const shopEn = readBuilt('graduation/en/shop/caps/index.html')!;
+    const shopAr = readBuilt('graduation/ar/shop/caps/index.html')!;
+    expect(shopEn).toContain('href="/graduation/ar/shop/caps"');
+    expect(shopAr).toContain('href="/graduation/en/shop/caps"');
 
-    const productEn = readBuilt('en/products/cap-crepe/index.html')!;
-    const productAr = readBuilt('ar/products/cap-crepe/index.html')!;
-    expect(productEn).toContain('href="/ar/products/cap-crepe"');
-    expect(productAr).toContain('href="/en/products/cap-crepe"');
+    const productEn = readBuilt('graduation/en/products/cap-crepe/index.html')!;
+    const productAr = readBuilt('graduation/ar/products/cap-crepe/index.html')!;
+    expect(productEn).toContain('href="/graduation/ar/products/cap-crepe"');
+    expect(productAr).toContain('href="/graduation/en/products/cap-crepe"');
 
     // A 404 falls back to the localized homepage rather than a missing path.
-    const notFoundAr = readBuilt('ar/404.html')!;
-    expect(notFoundAr).toContain('href="/en/"');
-    expect(notFoundAr).toContain('href="/ar/"');
+    const notFoundAr = readBuilt('graduation/ar/404.html')!;
+    expect(notFoundAr).toContain('href="/graduation/en/"');
+    expect(notFoundAr).toContain('href="/graduation/ar/"');
   });
 
   pagesIt('keeps the switcher available outside the mobile-only menu', () => {
@@ -461,34 +470,34 @@ describe('Built site — bilingual trees (when build output is present)', () => 
     expect(homeEn).toContain(`<title>${t('en', 'seo.homeTitle')}</title>`);
     expect(homeEn).toContain(`content="${t('en', 'seo.homeDescription')}"`);
     expect(homeEn).toContain(
-      '<link rel="canonical" href="https://yaraembroidery.com/en/" />',
+      '<link rel="canonical" href="https://yaraembroidery.com/graduation/en/" />',
     );
     expect(homeEn).toContain(
-      '<link rel="alternate" hreflang="en" href="https://yaraembroidery.com/en/" />',
+      '<link rel="alternate" hreflang="en" href="https://yaraembroidery.com/graduation/en/" />',
     );
     expect(homeEn).toContain(
-      '<link rel="alternate" hreflang="ar" href="https://yaraembroidery.com/ar/" />',
+      '<link rel="alternate" hreflang="ar" href="https://yaraembroidery.com/graduation/ar/" />',
     );
     expect(homeEn).toContain(
-      '<link rel="alternate" hreflang="x-default" href="https://yaraembroidery.com/en/" />',
+      '<link rel="alternate" hreflang="x-default" href="https://yaraembroidery.com/graduation/en/" />',
     );
 
     expect(homeAr).toContain(`<title>${t('ar', 'seo.homeTitle')}</title>`);
     expect(homeAr).toContain(`content="${t('ar', 'seo.homeDescription')}"`);
     expect(homeAr).toContain(
-      '<link rel="canonical" href="https://yaraembroidery.com/ar/" />',
+      '<link rel="canonical" href="https://yaraembroidery.com/graduation/ar/" />',
     );
     expect(homeAr).toContain(
-      '<link rel="alternate" hreflang="en" href="https://yaraembroidery.com/en/" />',
+      '<link rel="alternate" hreflang="en" href="https://yaraembroidery.com/graduation/en/" />',
     );
     expect(homeAr).toContain(
-      '<link rel="alternate" hreflang="ar" href="https://yaraembroidery.com/ar/" />',
+      '<link rel="alternate" hreflang="ar" href="https://yaraembroidery.com/graduation/ar/" />',
     );
     expect(homeAr).toContain(
-      '<link rel="alternate" hreflang="x-default" href="https://yaraembroidery.com/en/" />',
+      '<link rel="alternate" hreflang="x-default" href="https://yaraembroidery.com/graduation/en/" />',
     );
 
-    const shopEn = readBuilt('en/shop/caps/index.html')!;
+    const shopEn = readBuilt('graduation/en/shop/caps/index.html')!;
     expect(shopEn).toContain(
       `<title>Custom Graduation Caps in Lebanon | ${t('en', 'site.name')}</title>`,
     );
@@ -496,14 +505,14 @@ describe('Built site — bilingual trees (when build output is present)', () => 
       `content="${CATEGORY_META['caps'].blurb} Delivery to Beirut, Tripoli, Saida, Sour and Bekaa."`,
     );
     expect(shopEn).toContain(
-      '<link rel="canonical" href="https://yaraembroidery.com/en/shop/caps" />',
+      '<link rel="canonical" href="https://yaraembroidery.com/graduation/en/shop/caps" />',
     );
     expect(shopEn).toContain(fill(t('en', 'shop.intro'), { plural: 'caps' }));
     expect(shopEn).toContain(t('en', 'shop.faqDeliveryQ'));
     expect(shopEn).toContain(t('en', 'shop.faqDeliveryA'));
     expect(shopEn).toContain('"@type":"FAQPage"');
 
-    const shopAr = readBuilt('ar/shop/caps/index.html')!;
+    const shopAr = readBuilt('graduation/ar/shop/caps/index.html')!;
     expect(shopAr).toContain(
       `<title>${localizedCategoryMeta('caps', 'ar')!.plural} تخرج في لبنان — تطريز مخصّص | ${t('ar', 'site.name')}</title>`,
     );
@@ -511,7 +520,7 @@ describe('Built site — bilingual trees (when build output is present)', () => 
       `content="${CATEGORY_META['caps'].blurbAr} توصيل إلى بيروت وطرابلس وصيدا وصور والبقاع."`,
     );
     expect(shopAr).toContain(
-      '<link rel="canonical" href="https://yaraembroidery.com/ar/shop/caps" />',
+      '<link rel="canonical" href="https://yaraembroidery.com/graduation/ar/shop/caps" />',
     );
     expect(shopAr).toContain(
       fill(t('ar', 'shop.intro'), {
@@ -522,7 +531,7 @@ describe('Built site — bilingual trees (when build output is present)', () => 
     expect(shopAr).toContain('"@type":"FAQPage"');
 
     const product = products.find((p) => p.slug === 'cap-crepe')!;
-    const productEn = readBuilt('en/products/cap-crepe/index.html')!;
+    const productEn = readBuilt('graduation/en/products/cap-crepe/index.html')!;
     expect(productEn).toContain(
       `<title>Custom Crepe Graduation Cap in Lebanon | ${t('en', 'site.name')}</title>`,
     );
@@ -530,10 +539,10 @@ describe('Built site — bilingual trees (when build output is present)', () => 
       'content="Custom graduation cap in crepe — personalized embroidery in Lebanon. Delivery to Beirut, Tripoli, Saida, Sour and Bekaa."',
     );
     expect(productEn).toContain(
-      '<link rel="canonical" href="https://yaraembroidery.com/en/products/cap-crepe" />',
+      '<link rel="canonical" href="https://yaraembroidery.com/graduation/en/products/cap-crepe" />',
     );
 
-    const productAr = readBuilt('ar/products/cap-crepe/index.html')!;
+    const productAr = readBuilt('graduation/ar/products/cap-crepe/index.html')!;
     expect(productAr).toContain(
       `<title>${localizedProduct(product, 'ar').name} للتخرج في لبنان — تطريز مخصّص | ${t('ar', 'site.name')}</title>`,
     );
@@ -541,9 +550,9 @@ describe('Built site — bilingual trees (when build output is present)', () => 
       `content="${localizedProduct(product, 'ar').name} للتخرج — تطريز مخصّص في لبنان. توصيل إلى بيروت وطرابلس وصيدا وصور والبقاع."`,
     );
     expect(productAr).toContain(
-      '<link rel="canonical" href="https://yaraembroidery.com/ar/products/cap-crepe" />',
+      '<link rel="canonical" href="https://yaraembroidery.com/graduation/ar/products/cap-crepe" />',
     );
-    const notFoundAr = readBuilt('ar/404.html')!;
+    const notFoundAr = readBuilt('graduation/ar/404.html')!;
     expect(notFoundAr).toContain(`<title>${t('ar', 'notFound.metaTitle')} — ${t('ar', 'site.name')}</title>`);
   });
 
@@ -558,12 +567,13 @@ describe('Built site — bilingual trees (when build output is present)', () => 
 
   it('redirects legacy unprefixed URLs to the /en/ tree without duplicate pages', () => {
     const redirects = readFileSync(path.join(ROOT, 'public', '_redirects'), 'utf-8');
-    expect(redirects).toMatch(/^\/shop\/\*\s+\/en\/shop\/:splat\s+301$/m);
-    expect(redirects).toMatch(/^\/products\/\*\s+\/en\/products\/:splat\s+301$/m);
+    expect(redirects).toMatch(/^\/shop\/\*\s+\/graduation\/en\/shop\/:splat\s+301$/m);
+    expect(redirects).toMatch(/^\/products\/\*\s+\/graduation\/en\/products\/:splat\s+301$/m);
+    expect(redirects).toMatch(/^\/\s+\/graduation\s+302$/m);
     // The built assets include the redirects file for Cloudflare.
     if (existsSync(path.join(CF_ASSETS, '_redirects'))) {
       const builtRedirects = readFileSync(path.join(CF_ASSETS, '_redirects'), 'utf-8');
-      expect(builtRedirects).toContain('/en/shop/:splat');
+      expect(builtRedirects).toContain('/graduation/en/shop/:splat');
     }
   });
 });

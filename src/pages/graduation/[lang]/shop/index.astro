@@ -1,6 +1,6 @@
 ---
-import ShopIndexPage from '../../../components/ShopIndexPage.astro';
-import { locales } from '../../../i18n/index.js';
+import ShopIndexPage from '../../../../components/ShopIndexPage.astro';
+import { locales } from '../../../../i18n/index.js';
 
 export function getStaticPaths() {
   return locales.map((lang) => ({ params: { lang } }));

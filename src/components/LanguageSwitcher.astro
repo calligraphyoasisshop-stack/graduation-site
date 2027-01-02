@@ -1,5 +1,6 @@
 ---
 import { t, localePath, counterpartLocale, locales } from '../i18n/index.js';
+import { BASE_PATH } from '../config/site.js';
 
 interface Props {
   /** Current page locale ('en' | 'ar'). */
@@ -16,7 +17,9 @@ const target = counterpartLocale(locale);
 void target;
 
 const currentPath = Astro.url.pathname || '/';
-const is404 = fallbackHome || /^\/(?:(?:en|ar)\/)?404\/?$/.test(currentPath);
+const is404 =
+  fallbackHome ||
+  new RegExp(`^${BASE_PATH}/(?:(?:en|ar)/)?404/?$`).test(currentPath);
 const basePath = is404 ? '/' : currentPath;
 
 const LABELS: Record<string, string> = {

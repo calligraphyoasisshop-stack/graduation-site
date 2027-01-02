@@ -3,6 +3,7 @@ import { t, localePath, localizedCategoryMeta } from '../i18n/index.js';
 import { CATEGORIES } from '../data/types.js';
 import { generalWhatsAppLink, externalLinkAttrs } from '../utils/whatsapp.js';
 import LanguageSwitcher from './LanguageSwitcher.astro';
+import { BASE_PATH } from '../config/site.js';
 
 interface Props {
   locale?: string;
@@ -23,7 +24,7 @@ const current = normalize(Astro.url.pathname || '/');
 const hrefFor = (path: string) => localePath(path, locale);
 const isActive = (path: string) =>
   current === normalize(hrefFor(path)) ||
-  (path === '/' && locale === 'en' && current === '/');
+  (path === '/' && locale === 'en' && current === BASE_PATH);
 ---
 
 <header class="site-header">
@@ -33,7 +34,7 @@ const isActive = (path: string) =>
       href={hrefFor('/')}
       aria-label={`${t(locale, 'site.name')} — ${t(locale, 'nav.home')}`}
     >
-      <img src="/images/logo/logo.png" alt="" width="40" height="33" class="brand-logo" />
+      <img src={`${BASE_PATH}/images/logo/logo.png`} alt="" width="40" height="33" class="brand-logo" />
       <span class="brand-text">
         <span class="brand-name">{t(locale, 'site.name')}</span>
         <span class="brand-tag">{t(locale, 'site.tagline')}</span>

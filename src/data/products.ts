@@ -1,4 +1,4 @@
-import { normalizeOrigin } from '../utils/paths.js';
+import { normalizeOrigin, withBase } from '../utils/paths.js';
 import { SITE_ORIGIN } from '../config/site.js';
 import type { Product, ValidationError } from './types.js';
 import { CAP_SUBCATEGORIES, CATEGORIES } from './types.js';
@@ -11,12 +11,12 @@ import { robeProducts } from './robeProducts.js';
  * Build the absolute URL for a product page, for SEO / Open Graph metadata.
  * Returns `null` when the configured origin is not a valid absolute URL.
  *
- *   productUrl(product, 'https://example.com') => 'https://example.com/products/slug'
+ *   productUrl(product, 'https://example.com') => 'https://example.com/graduation/products/slug'
  */
 export function productUrl(product: Pick<Product, 'slug'>, origin: string): string | null {
   const normalized = normalizeOrigin(origin);
   if (!normalized) return null;
-  return `${normalized}/products/${product.slug}`;
+  return `${normalized}${withBase(`/products/${product.slug}`)}`;
 }
 
 export const SITE_URL = normalizeOrigin(SITE_ORIGIN);
@@ -28,18 +28,18 @@ function localePrefix(locale?: string): string {
 
 export function productSeoUrl(slug: string, locale?: string): string | null {
   if (!SITE_URL) return null;
-  return `${SITE_URL}${localePrefix(locale)}/products/${slug}`;
+  return `${SITE_URL}${withBase(`${localePrefix(locale)}/products/${slug}`)}`;
 }
 
 export function categorySeoUrl(slug: string, locale?: string): string | null {
   if (!SITE_URL) return null;
-  return `${SITE_URL}${localePrefix(locale)}/shop/${slug}`;
+  return `${SITE_URL}${withBase(`${localePrefix(locale)}/shop/${slug}`)}`;
 }
 
 export function homeSeoUrl(locale?: string): string | null {
   if (!SITE_URL) return null;
-  if (!locale) return SITE_URL;
-  return `${SITE_URL}/${locale}/`;
+  if (!locale) return `${SITE_URL}${withBase('/')}`;
+  return `${SITE_URL}${withBase(`/${locale}/`)}`;
 }
 
 /**

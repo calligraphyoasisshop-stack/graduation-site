@@ -8,6 +8,12 @@
 /** Absolute origin of the deployed site (no trailing slash). */
 export const SITE_ORIGIN = 'https://yaraembroidery.com';
 
+/**
+ * Path where this graduation sub-site lives under SITE_ORIGIN.
+ * Every page, asset and SEO URL is served beneath this prefix.
+ */
+export const BASE_PATH = '/graduation';
+
 export interface SocialLink {
   /** Public URL of the social profile/page. */
   url: string;

@@ -63,6 +63,13 @@ describe('buildRobotsTxt', () => {
     expect(txt).toContain('Sitemap: https://example.com/sitemap.xml');
   });
 
+  it('supports a custom sitemap path for sub-site deployments', () => {
+    const txt = buildRobotsTxt('https://example.com', {
+      sitemapPath: '/graduation/sitemap.xml',
+    });
+    expect(txt).toContain('Sitemap: https://example.com/graduation/sitemap.xml');
+  });
+
   it('omits the sitemap line when the origin is invalid', () => {
     const txt = buildRobotsTxt('not a url');
     expect(txt).toContain('User-agent: *');

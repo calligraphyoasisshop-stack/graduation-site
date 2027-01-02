@@ -18,7 +18,7 @@
 // ---------------------------------------------------------------------------
 
 import { site, SITE_ORIGIN } from '../config/site.js';
-import { normalizeOrigin } from './paths.js';
+import { assetPath, normalizeOrigin, withBase } from './paths.js';
 import { locales, defaultLocale, localePath } from '../i18n/translations.js';
 
 export interface PageMeta {
@@ -49,13 +49,19 @@ export interface PageMeta {
 
 const KNOWN_LOCALES: ReadonlySet<string> = new Set<string>(locales);
 
+/** Open Graph locale codes (language_TERRITORY) for the supported locales. */
+const OG_LOCALE: Record<string, string> = {
+  en: 'en_US',
+  ar: 'ar_LB',
+};
+
 /**
  * Build the absolute canonical URL for a page path in the given locale, or
  * `null` if the origin is invalid.
  *
- *   absoluteUrl('/products/slug', 'en') => 'https://origin/en/products/slug'
- *   absoluteUrl('/', 'ar')              => 'https://origin/ar/'
- *   absoluteUrl('/test')                => 'https://origin/test'  (no locale)
+ *   absoluteUrl('/products/slug', 'en') => 'https://origin/graduation/en/products/slug'
+ *   absoluteUrl('/', 'ar')              => 'https://origin/graduation/ar/'
+ *   absoluteUrl('/test')                => 'https://origin/graduation/test'  (no locale)
  *
  * When no locale is given the path is used verbatim; with a known locale the
  * path is locale-prefixed (any existing prefix is replaced).
@@ -67,6 +73,8 @@ export function absoluteUrl(path: string, locale?: string): string | null {
   if (!clean.startsWith('/')) clean = `/${clean}`;
   if (locale && KNOWN_LOCALES.has(locale)) {
     clean = localePath(clean, locale);
+  } else {
+    clean = withBase(clean);
   }
   return `${origin}${clean}`;
 }
@@ -78,7 +86,7 @@ export function absoluteImageUrl(image: string | undefined): string | null {
   if (/^https?:\/\//i.test(value)) return value;
   const origin = normalizeOrigin(SITE_ORIGIN);
   if (!origin) return null;
-  return `${origin}${value.startsWith('/') ? value : `/${value}`}`;
+  return `${origin}${withBase(value)}`;
 }
 
 /** Serialize JSON-LD safely for inline script embedding. */
@@ -116,6 +124,7 @@ export function head(meta: PageMeta): string {
     (isArabic ? meta.descriptionAr ?? meta.description : meta.description) ||
     site.seo.description;
   const url = absoluteUrl(meta.path, locale);
+  const indexable = !meta.noindex;
 
   const tags: string[] = [
     `<meta charset="utf-8" />`,
@@ -128,32 +137,46 @@ export function head(meta: PageMeta): string {
   }
   tags.push(
     `<meta name="theme-color" content="#801835" />`,
-    `<link rel="icon" href="/favicon.svg" type="image/svg+xml" />`,
-    `<link rel="apple-touch-icon" href="/apple-touch-icon.png" />`,
+    `<link rel="icon" href="${assetPath('/favicon.svg')}" type="image/svg+xml" />`,
+    `<link rel="apple-touch-icon" href="${assetPath('/apple-touch-icon.png')}" />`,
   );
-  if (url) {
+  // Noindex pages (e.g. 404s) should not declare a canonical, hreflang set or
+  // og:url — there is no indexable URL to consolidate.
+  if (indexable && url) {
     tags.push(`<link rel="canonical" href="${url}" />`);
   }
   // hreflang alternates: every page exists in both locales, so emit the full
   // set (en + ar) plus x-default regardless of which locale this copy is.
-  for (const l of locales) {
-    const alternateUrl = absoluteUrl(meta.path, l);
-    if (alternateUrl) {
-      tags.push(`<link rel="alternate" hreflang="${l}" href="${alternateUrl}" />`);
+  if (indexable) {
+    for (const l of locales) {
+      const alternateUrl = absoluteUrl(meta.path, l);
+      if (alternateUrl) {
+        tags.push(`<link rel="alternate" hreflang="${l}" href="${alternateUrl}" />`);
+      }
+    }
+    const defaultUrl = absoluteUrl(meta.path, defaultLocale);
+    if (defaultUrl) {
+      tags.push(`<link rel="alternate" hreflang="x-default" href="${defaultUrl}" />`);
     }
   }
-  const defaultUrl = absoluteUrl(meta.path, defaultLocale);
-  if (defaultUrl) {
-    tags.push(`<link rel="alternate" hreflang="x-default" href="${defaultUrl}" />`);
-  }
-  if (url) {
+  if (indexable && url) {
     tags.push(`<meta property="og:url" content="${url}" />`);
   }
+  const ogLocale = OG_LOCALE[locale] ?? OG_LOCALE[defaultLocale]!;
   tags.push(
     `<meta property="og:type" content="website" />`,
     `<meta property="og:site_name" content="${htmlAttr(site.name)}" />`,
+    `<meta property="og:locale" content="${ogLocale}" />`,
+    ...locales
+      .filter((l) => l !== locale)
+      .map(
+        (l) =>
+          `<meta property="og:locale:alternate" content="${OG_LOCALE[l] ?? OG_LOCALE[defaultLocale]}" />`,
+      ),
     `<meta property="og:title" content="${htmlAttr(title)}" />`,
     `<meta property="og:description" content="${htmlAttr(description)}" />`,
+    `<meta name="twitter:title" content="${htmlAttr(title)}" />`,
+    `<meta name="twitter:description" content="${htmlAttr(description)}" />`,
   );
 
   const imageUrl = absoluteImageUrl(meta.image ?? site.ogImage);

@@ -5,13 +5,10 @@ import generateSitemap from './src/integrations/generate-sitemap.js';
 
 // Static build for Cloudflare Pages.
 //
-// The absolute `site` origin is configured centrally in `src/config/site.ts`
-// (SITE_ORIGIN) and used by the data modules for SEO/Open Graph URLs.
-// It is intentionally not used for internal link generation: all internal
-// links are root-relative and work regardless of the configured origin.
-//
-// To deploy at a sub-path, keep the origin here and switch internal links to
-// `Astro.url.pathname`-aware routing before changing this value.
+// The absolute `site` origin and sub-site prefix are configured centrally in
+// `src/config/site.ts` (SITE_ORIGIN + BASE_PATH). The graduation site is
+// served under `/graduation` on yaraembroidery.com; internal links, assets
+// and SEO URLs all include that base path via the shared helpers.
 export default defineConfig({
   output: 'static',
   i18n: {

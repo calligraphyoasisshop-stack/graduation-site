@@ -138,7 +138,7 @@ describe('head() helper — HTML block contract', () => {
 
   it('keeps the absolute canonical URL built from the configured origin', () => {
     const url = absoluteUrl('/en/test', 'en');
-    expect(url).toBe('https://yaraembroidery.com/en/test');
+    expect(url).toBe('https://yaraembroidery.com/graduation/en/test');
     if (url === null) throw new Error('absoluteUrl should not be null in this test');
     expect(sample).toMatch(new RegExp(`rel="canonical" href="${url.replace(/[/\\^$*+?.()|[\]{}]/g, '\\$&')}"`, 'i'));
     // No relative canonical URL should leak in.
@@ -147,7 +147,7 @@ describe('head() helper — HTML block contract', () => {
 
   it('emits absolute Open Graph and Twitter image tags with the default share image', () => {
     const imageUrl = absoluteImageUrl(site.ogImage);
-    expect(imageUrl).toBe('https://yaraembroidery.com/images/og-cover.jpg');
+    expect(imageUrl).toBe('https://yaraembroidery.com/graduation/images/og-cover.jpg');
     expect(sample).toContain(`<meta property="og:image" content="${imageUrl}" />`);
     expect(sample).toContain(`<meta name="twitter:image" content="${imageUrl}" />`);
     expect(sample).toContain('<meta name="twitter:card" content="summary_large_image" />');
@@ -165,10 +165,10 @@ describe('head() helper — HTML block contract', () => {
       imageAlt: 'Velvet graduation stole',
     });
     expect(block).toContain(
-      '<meta property="og:image" content="https://yaraembroidery.com/images/products/stole-velvet-black-1.jpeg" />',
+      '<meta property="og:image" content="https://yaraembroidery.com/graduation/images/products/stole-velvet-black-1.jpeg" />',
     );
     expect(block).toContain(
-      '<meta name="twitter:image" content="https://yaraembroidery.com/images/products/stole-velvet-black-1.jpeg" />',
+      '<meta name="twitter:image" content="https://yaraembroidery.com/graduation/images/products/stole-velvet-black-1.jpeg" />',
     );
     expect(block).toContain(
       '<meta property="og:image:alt" content="Velvet graduation stole" />',
@@ -184,6 +184,17 @@ describe('head() helper — HTML block contract', () => {
       noindex: true,
     });
     expect(block).toContain('<meta name="robots" content="noindex" />');
+    // Noindex pages omit canonical, hreflang alternates and og:url.
+    expect(block).not.toContain('rel="canonical"');
+    expect(block).not.toContain('hreflang=');
+    expect(block).not.toContain('property="og:url"');
+  });
+
+  it('emits Open Graph locale and Twitter title/description metadata', () => {
+    expect(sample).toContain('<meta property="og:locale" content="en_US" />');
+    expect(sample).toContain('<meta property="og:locale:alternate" content="ar_LB" />');
+    expect(sample).toContain('<meta name="twitter:title" content="Test Title" />');
+    expect(sample).toContain('<meta name="twitter:description" content="Test description" />');
   });
 
   it('falls back to the site default title and description when empty', () => {
@@ -195,11 +206,11 @@ describe('head() helper — HTML block contract', () => {
 
 describe('Built site — document structure (when dist/ is present)', () => {
   const pages = [
-    'en/index.html',
-    'ar/index.html',
-    'en/404.html',
-    'ar/404.html',
-    ...CATEGORIES.flatMap((c) => [`en/shop/${c}/index.html`, `ar/shop/${c}/index.html`]),
+    'graduation/en/index.html',
+    'graduation/ar/index.html',
+    'graduation/en/404.html',
+    'graduation/ar/404.html',
+    ...CATEGORIES.flatMap((c) => [`graduation/en/shop/${c}/index.html`, `graduation/ar/shop/${c}/index.html`]),
   ].filter((rel) => builtExists(rel));
 
   // Skip the whole suite when there is no build to inspect (e.g. fresh clone
@@ -248,8 +259,8 @@ describe('Built site — document structure (when dist/ is present)', () => {
   }
 
   pagesIt('marks 404 pages noindex and leaves normal pages indexable', () => {
-    const notFound = readBuilt('en/404/index.html') ?? readBuilt('404.html');
-    const home = readBuilt('en/index.html');
+    const notFound = readBuilt('graduation/en/404.html') ?? readBuilt('en/404/index.html') ?? readBuilt('404.html');
+    const home = readBuilt('graduation/en/index.html');
     expect(notFound).not.toBeNull();
     expect(home).not.toBeNull();
     expect(notFound!).toContain('<meta name="robots" content="noindex" />');
@@ -263,26 +274,26 @@ describe('Built site — document structure (when dist/ is present)', () => {
       const doc = splitDocument(html!);
       expect(doc, `${rel} should contain exactly one <head> and one <body>`).not.toBeNull();
       expect(doc!.head).toMatch(
-        /<meta property="og:image" content="https:\/\/yaraembroidery\.com\/images\/[^"]+" \/>/,
+        /<meta property="og:image" content="https:\/\/yaraembroidery\.com\/graduation\/images\/[^"]+" \/>/,
       );
       expect(doc!.head).toMatch(
-        /<meta name="twitter:image" content="https:\/\/yaraembroidery\.com\/images\/[^"]+" \/>/,
+        /<meta name="twitter:image" content="https:\/\/yaraembroidery\.com\/graduation\/images\/[^"]+" \/>/,
       );
     }
   });
 
   pagesIt('uses the product photo as the social image on product pages', () => {
-    const html = readBuilt('en/products/stole-velvet/index.html');
+    const html = readBuilt('graduation/en/products/stole-velvet/index.html');
     expect(html).not.toBeNull();
     const doc = splitDocument(html!);
     expect(doc).not.toBeNull();
     expect(doc!.head).toMatch(
-      /<meta property="og:image" content="https:\/\/yaraembroidery\.com\/images\/products\/stole-velvet-[^"]+" \/>/,
+      /<meta property="og:image" content="https:\/\/yaraembroidery\.com\/graduation\/images\/products\/stole-velvet-[^"]+" \/>/,
     );
   });
 
   pagesIt('renders the configured site name into the <title>', () => {
-    const html = readBuilt('en/index.html');
+    const html = readBuilt('graduation/en/index.html');
     expect(html).not.toBeNull();
     const doc = splitDocument(html!);
     expect(doc).not.toBeNull();

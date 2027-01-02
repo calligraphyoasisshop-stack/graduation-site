@@ -64,7 +64,9 @@ npm run dev        # start the dev server at http://localhost:4321
 ├── public/                   # Static assets copied verbatim to dist/
 │   ├── favicon.svg
 │   ├── robots.txt
-│   ├── sitemap.xml
+│   ├── graduation/
+│   │   ├── sitemap.xml
+│   │   └── images/
 │   └── images/products/placeholder.svg
 ├── src/
 │   ├── index.ts              # Barrel re-export of the public API
@@ -106,6 +108,7 @@ All business values live in **`src/config/site.ts`**. Update these before launch
 | Field             | Description                                              |
 | ----------------- | -------------------------------------------------------- |
 | `SITE_ORIGIN`     | Absolute origin (no trailing slash) used for SEO/OG/sitemap URLs |
+| `BASE_PATH`       | Sub-site path prefix (`/graduation`) for pages, assets and SEO URLs |
 | `site.name`       | Business name shown in the header and page titles        |
 | `site.whatsapp`   | International phone number, **digits only** (e.g. `967733123456`). If unset or invalid, the WhatsApp CTA is hidden rather than pointing at a fake number |
 | `site.instagram`  | Instagram profile URL (set to `undefined` to hide)       |
@@ -126,7 +129,7 @@ Run `npm run check` and `npm test` after editing — the validators will surface
 
 ### Regenerating `sitemap.xml` and `robots.txt`
 
-`public/sitemap.xml` and `public/robots.txt` are regenerated automatically from
+`public/graduation/sitemap.xml` and `public/robots.txt` are regenerated automatically from
 the live catalogue on every `npm run build` (and `npm run dev`) by the
 `src/integrations/generate-sitemap.ts` Astro integration. Just rebuild after
 changing `SITE_ORIGIN` or adding/removing products.
@@ -183,7 +186,7 @@ npm run deploy        # = astro build && cf deploy
 npx cf deploy
 ```
 
-> **Sub-path deploys.** If you deploy under a sub-path (e.g. `https://example.com/graduation/`), internal links are currently root-relative (`/shop/stoles`, `/products/stole-velvet`). For a sub-path you would need to make those links path-aware. For a root-domain deploy (the typical case) the current setup works as-is.
+> **Sub-path deploys.** The site is served as a sub-site of `https://yaraembroidery.com` under `/graduation` (`BASE_PATH` in `src/config/site.ts`). Internal links, assets, canonical/hreflang/OG URLs, structured data and the sitemap all include this prefix, and `public/_redirects` sends the domain root to `/graduation` for now.
 
 ---
 

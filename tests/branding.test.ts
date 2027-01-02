@@ -28,16 +28,16 @@ function resolvePublic(relative: string): string {
 }
 
 describe('Brand assets', () => {
-  it('logo.png exists at public/images/logo/logo.png', () => {
-    const logoPath = resolvePublic('images/logo/logo.png');
+  it('logo.png exists at public/graduation/images/logo/logo.png', () => {
+    const logoPath = resolvePublic('graduation/images/logo/logo.png');
     expect(existsSync(logoPath), `expected ${logoPath} to exist`).toBe(true);
     // The file should be a non-empty PNG (not a zero-byte placeholder).
     const stat = statSync(logoPath);
     expect(stat.size).toBeGreaterThan(1000);
   });
 
-  it('favicon exists at public/favicon.svg', () => {
-    const faviconPath = resolvePublic('favicon.svg');
+  it('favicon exists at public/graduation/favicon.svg', () => {
+    const faviconPath = resolvePublic('graduation/favicon.svg');
     expect(existsSync(faviconPath), `expected ${faviconPath} to exist`).toBe(true);
     const content = readFileSync(faviconPath, 'utf8');
     // The favicon must not be the old graduation-cap SVG (navy #1B2A4A bg + gold cap).
@@ -76,9 +76,9 @@ describe('Brand palette in head() output', () => {
     expect(sample).toMatch(/theme-color" content="#801835/i);
   });
 
-  it('favicon link points to /favicon.svg', () => {
+  it('favicon link points to /graduation/favicon.svg', () => {
     const sample = head({ title: 'Test', description: 'Test', path: '/test' });
-    expect(sample).toMatch(/rel="icon" href="\/favicon\.svg"/i);
+    expect(sample).toMatch(/rel="icon" href="\/graduation\/favicon\.svg"/i);
   });
 });
 

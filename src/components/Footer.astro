@@ -1,5 +1,5 @@
 ---
-import { site } from '../config/site.js';
+import { BASE_PATH, site } from '../config/site.js';
 import { isConfiguredSocial, socialName } from '../utils/social.js';
 import { generalWhatsAppLink, externalLinkAttrs } from '../utils/whatsapp.js';
 import { t, fill, localePath, localizedCategoryMeta } from '../i18n/index.js';
@@ -30,7 +30,7 @@ const categories = CATEGORIES.map((c) => {
   <div class="container footer-grid">
     <!-- Brand -->
     <div class="footer-brand">
-      <img src="/images/logo/logo.png" alt="" width="40" height="33" class="footer-logo-img" />
+      <img src={`${BASE_PATH}/images/logo/logo.png`} alt="" width="40" height="33" class="footer-logo-img" />
       <span class="footer-name">{t(locale, 'site.name')}</span>
       <span class="footer-tag muted">{t(locale, 'site.tagline')}</span>
       <span class="footer-tag muted">{t(locale, 'home.deliveryNote')}</span>

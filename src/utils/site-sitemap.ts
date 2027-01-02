@@ -2,14 +2,14 @@
 // Site-wide sitemap / robots generation.
 //
 // Builds the complete, bilingual sitemap from the live catalogue so the
-// static `public/sitemap.xml` and `public/robots.txt` files can never drift
-// from the products the site actually renders.
+// static `public/graduation/sitemap.xml` and `public/robots.txt` files can
+// never drift from the products the site actually renders.
 // ---------------------------------------------------------------------------
 
-import { SITE_ORIGIN } from '../config/site.js';
+import { BASE_PATH, SITE_ORIGIN } from '../config/site.js';
 import { products } from '../data/products.js';
 import { CATEGORIES } from '../data/types.js';
-import { locales, defaultLocale } from '../i18n/translations.js';
+import { locales, defaultLocale, localePath } from '../i18n/translations.js';
 import { normalizeOrigin } from './paths.js';
 import {
   buildRobotsTxt,
@@ -29,7 +29,7 @@ function canonicalPath(path: string): string {
 
 function localizedPath(locale: string, path: string): string {
   const clean = canonicalPath(path);
-  return clean === '/' ? `/${locale}/` : `/${locale}${clean}`;
+  return localePath(clean, locale);
 }
 
 function localizedUrl(origin: string, locale: string, path: string): string {
@@ -93,7 +93,7 @@ export function buildSiteSitemap(
   return buildSitemapXml(origin, buildSiteSitemapEntries(origin, lastmod));
 }
 
-/** robots.txt for the configured origin. */
+/** robots.txt for the configured origin, pointing at the sub-site sitemap. */
 export function buildSiteRobots(origin: string = SITE_ORIGIN): string {
-  return buildRobotsTxt(origin);
+  return buildRobotsTxt(origin, { sitemapPath: `${BASE_PATH}/sitemap.xml` });
 }

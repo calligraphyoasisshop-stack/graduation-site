@@ -1,0 +1,9 @@
+---
+// Compatibility route for the unprefixed English homepage (`/graduation`).
+// The canonical English home lives at `/graduation/en/`; the localized Arabic
+// home is `/graduation/ar/`. Layout's persistence script redirects
+// Arabic-preferring visitors from `/graduation` to `/graduation/ar/`.
+import HomePage from '../../components/HomePage.astro';
+---
+
+<HomePage locale="en" />

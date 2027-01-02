@@ -6,7 +6,7 @@
 //      locale-prefixed URLs, plus the canonical of the current locale.
 //   3. The built Arabic pages carry Arabic <title>, and English pages carry
 //      English titles.
-//   4. The static public/sitemap.xml lists BOTH locale variants of every
+//   4. The static public/graduation/sitemap.xml lists BOTH locale variants of every
 //      page and x-default hreflang alternates.
 // ---------------------------------------------------------------------------
 
@@ -45,13 +45,13 @@ describe('head() — hreflang and canonical', () => {
     const arTag = alts.find((t) => /hreflang=["\x27]?ar/.test(t))!;
     const defaultTag = alts.find((t) => /hreflang=["\x27]?x-default/.test(t))!;
 
-    expect(enTag).toContain('https://yaraembroidery.com/en/products/velvet-stole');
-    expect(arTag).toContain('https://yaraembroidery.com/ar/products/velvet-stole');
-    expect(defaultTag).toContain('https://yaraembroidery.com/en/products/velvet-stole');
+    expect(enTag).toContain('https://yaraembroidery.com/graduation/en/products/velvet-stole');
+    expect(arTag).toContain('https://yaraembroidery.com/graduation/ar/products/velvet-stole');
+    expect(defaultTag).toContain('https://yaraembroidery.com/graduation/en/products/velvet-stole');
 
     // Canonical is the EN variant for an EN page (default locale).
     expect(block).toMatch(
-      /<link\b[^>]*rel="canonical"[^>]*href="https:\/\/yaraembroidery\.com\/en\/products\/velvet-stole"/i,
+      /<link\b[^>]*rel="canonical"[^>]*href="https:\/\/yaraembroidery\.com\/graduation\/en\/products\/velvet-stole"/i,
     );
   });
 
@@ -67,14 +67,14 @@ describe('head() — hreflang and canonical', () => {
     expect(block).toContain('<title>شال</title>');
     expect(block).toMatch(/<meta name="description" content="وصف شال"/i);
     expect(block).toMatch(
-      /rel="canonical"[^>]*href="https:\/\/yaraembroidery\.com\/ar\/products\/velvet-stole"/i,
+      /rel="canonical"[^>]*href="https:\/\/yaraembroidery\.com\/graduation\/ar\/products\/velvet-stole"/i,
     );
     // All alternates still present on the AR page.
     const alts = altTagsFor(block);
     expect(alts).toHaveLength(3);
-    expect(alts.find((t) => /hreflang=["\x27]?en/.test(t))!).toContain('/en/products/velvet-stole');
-    expect(alts.find((t) => /hreflang=["\x27]?ar/.test(t))!).toContain('/ar/products/velvet-stole');
-    expect(alts.find((t) => /hreflang=["\x27]?x-default/.test(t))!).toContain('/en/products/velvet-stole');
+    expect(alts.find((t) => /hreflang=["\x27]?en/.test(t))!).toContain('/graduation/en/products/velvet-stole');
+    expect(alts.find((t) => /hreflang=["\x27]?ar/.test(t))!).toContain('/graduation/ar/products/velvet-stole');
+    expect(alts.find((t) => /hreflang=["\x27]?x-default/.test(t))!).toContain('/graduation/en/products/velvet-stole');
   });
 
   it('falls back to the English title/description when no AR values are given', () => {
@@ -84,31 +84,31 @@ describe('head() — hreflang and canonical', () => {
   });
 
   it('keeps the home page canonical at the locale-prefixed origin', () => {
-    expect(absoluteUrl('/', 'ar')).toBe('https://yaraembroidery.com/ar/');
-    expect(absoluteUrl('/', 'en')).toBe('https://yaraembroidery.com/en/');
+    expect(absoluteUrl('/', 'ar')).toBe('https://yaraembroidery.com/graduation/ar/');
+    expect(absoluteUrl('/', 'en')).toBe('https://yaraembroidery.com/graduation/en/');
   });
 });
 
-describe('public/sitemap.xml — bilingual, no stale origin', () => {
-  const xml = readFileSync(path.join(ROOT, 'public/sitemap.xml'), 'utf-8');
+describe('public/graduation/sitemap.xml — bilingual, no stale origin', () => {
+  const xml = readFileSync(path.join(ROOT, 'public/graduation/sitemap.xml'), 'utf-8');
 
   it('no longer references the stale graduation-collection.example.com origin', () => {
     expect(xml).not.toContain('graduation-collection.example.com');
   });
 
   it('lists both locale variants of the home page', () => {
-    expect(xml).toContain('https://yaraembroidery.com/en/');
-    expect(xml).toContain('https://yaraembroidery.com/ar/');
+    expect(xml).toContain('https://yaraembroidery.com/graduation/en/');
+    expect(xml).toContain('https://yaraembroidery.com/graduation/ar/');
   });
 
   it('lists both locale variants of every category and product page', () => {
     for (const c of CATEGORIES) {
-      expect(xml).toContain(`https://yaraembroidery.com/en/shop/${c}<`);
-      expect(xml).toContain(`https://yaraembroidery.com/ar/shop/${c}<`);
+      expect(xml).toContain(`https://yaraembroidery.com/graduation/en/shop/${c}<`);
+      expect(xml).toContain(`https://yaraembroidery.com/graduation/ar/shop/${c}<`);
     }
     for (const p of products) {
-      expect(xml).toContain(`https://yaraembroidery.com/en/products/${p.slug}<`);
-      expect(xml).toContain(`https://yaraembroidery.com/ar/products/${p.slug}<`);
+      expect(xml).toContain(`https://yaraembroidery.com/graduation/en/products/${p.slug}<`);
+      expect(xml).toContain(`https://yaraembroidery.com/graduation/ar/products/${p.slug}<`);
     }
   });
 
@@ -123,7 +123,7 @@ describe('public/sitemap.xml — bilingual, no stale origin', () => {
     ];
     const expectedPaths = pagePaths.flatMap((p) =>
       ['en', 'ar'].map((locale) =>
-        p === '/' ? `/${locale}/` : `/${locale}${p}`,
+        p === '/' ? `/graduation/${locale}/` : `/graduation/${locale}${p}`,
       ),
     );
     expect(locs).toEqual(expectedPaths.map((p) => `https://yaraembroidery.com${p}`));
@@ -138,7 +138,7 @@ describe('public/sitemap.xml — bilingual, no stale origin', () => {
 
   it('points robots.txt at the configured sitemap', () => {
     const robots = readFileSync(path.join(ROOT, 'public/robots.txt'), 'utf-8');
-    expect(robots).toContain('https://yaraembroidery.com/sitemap.xml');
+    expect(robots).toContain('https://yaraembroidery.com/graduation/sitemap.xml');
   });
 });
 

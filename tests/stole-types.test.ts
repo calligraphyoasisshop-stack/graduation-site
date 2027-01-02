@@ -50,7 +50,7 @@ describe('STOLE_TYPES catalogue data', () => {
 
   it('every image path is root-relative and exists in public/', () => {
     for (const e of STOLE_TYPES) {
-      expect(e.image).toMatch(/^\/images\/stole_types\//);
+      expect(e.image).toMatch(/^\/graduation\/images\/stole_types\//);
       expect(existsSync(path.join(ROOT, 'public', e.image)), e.image).toBe(true);
     }
   });
@@ -78,22 +78,26 @@ describe('Built homepage — stole types catalogue (when build output is present
   // removes the top-level `dist/` directory.  The site currently generates a
   // single English homepage (no `/ar/` variant), so we only assert the
   // English copy and the structural CSS rules.
+  const outputRoots = [
+    path.join(ROOT, 'dist'),
+    path.join(ROOT, '.cloudflare', 'output', 'v1', 'workers', 'default', 'assets'),
+  ];
   const candidates = [
-    path.join(ROOT, 'dist', 'en', 'index.html'),
-    path.join(ROOT, 'dist', 'index.html'),
-    path.join(ROOT, '.cloudflare', 'output', 'v1', 'workers', 'default', 'assets', 'index.html'),
+    path.join(ROOT, 'dist', 'graduation', 'en', 'index.html'),
+    path.join(ROOT, 'dist', 'graduation', 'index.html'),
+    path.join(ROOT, '.cloudflare', 'output', 'v1', 'workers', 'default', 'assets', 'graduation', 'en', 'index.html'),
   ];
   const homePath = candidates.find((p) => existsSync(p)) ?? null;
   let home: string | null = null;
   if (homePath) {
     const html = readFileSync(homePath, 'utf-8');
-    const dir = path.dirname(homePath);
+    const outputRoot = outputRoots.find((r) => homePath.startsWith(r)) ?? path.dirname(homePath);
     const linkedCss = [...html.matchAll(/<link\b[^>]*>/g)]
       .filter((m) => /rel=["']stylesheet["']/i.test(m[0]))
       .map((m) => /href=["']([^"']+)["']/i.exec(m[0])?.[1])
       .filter((href): href is string => Boolean(href))
       .map((href) => {
-        const cssPath = path.join(dir, href.replace(/^\//, ''));
+        const cssPath = path.join(outputRoot, href.replace(/^\//, ''));
         return existsSync(cssPath) ? readFileSync(cssPath, 'utf-8') : '';
       })
       .join('\n');
@@ -103,7 +107,7 @@ describe('Built homepage — stole types catalogue (when build output is present
 
   pagesIt('renders all five stole type images with their English names', () => {
     for (const e of EXPECTED) {
-      expect(home!, `${e.slug} image`).toContain(`/images/stole_types/${e.file}`);
+      expect(home!, `${e.slug} image`).toContain(`/graduation/images/stole_types/${e.file}`);
       expect(home!, `${e.slug} name`).toContain(e.name);
     }
     expect(home!).toContain(t('en', 'home.stoleTypes'));

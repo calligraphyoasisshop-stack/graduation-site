@@ -1,7 +1,7 @@
 ---
-import ShopPage from '../../../components/ShopPage.astro';
-import { CATEGORIES, type Category } from '../../../data/types.js';
-import { locales } from '../../../i18n/index.js';
+import ShopPage from '../../../../components/ShopPage.astro';
+import { CATEGORIES, type Category } from '../../../../data/types.js';
+import { locales } from '../../../../i18n/index.js';
 
 export function getStaticPaths() {
   return locales.flatMap((lang) =>

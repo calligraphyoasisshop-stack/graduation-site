@@ -55,7 +55,8 @@ const skipLabel = t(locale, 'a11y.skip');
     <Fragment set:html={headHtml} />
     <script is:inline>
       (function () {
-        var LOCALE_RE = /^\/(en|ar)(\/|$)/;
+        var BASE = '/graduation';
+        var LOCALE_RE = /^\/graduation\/(en|ar)(\/|$)/;
         var COOKIE_RE = /(?:^|;\s*)lang=(en|ar)(?:;|$)/;
         function readPref() {
           var m = document.cookie.match(COOKIE_RE);
@@ -69,13 +70,14 @@ const skipLabel = t(locale, 'a11y.skip');
         var loc = m ? m[1] : null;
         if (loc) {
           writePref(loc);
-        } else {
+        } else if (path === BASE || path.indexOf(BASE + '/') === 0) {
           var pref = readPref();
-          var rest = path === '/' ? '/' : path;
+          var rest =
+            path === BASE || path === BASE + '/' ? '/' : path.slice(BASE.length);
           if (pref === 'ar') {
-            location.replace('/ar' + rest);
-          } else if (pref === 'en' && path !== '/') {
-            location.replace('/en' + rest);
+            location.replace(BASE + '/ar' + rest);
+          } else if (pref === 'en' && rest !== '/') {
+            location.replace(BASE + '/en' + rest);
           }
         }
         document.addEventListener('click', function (e) {

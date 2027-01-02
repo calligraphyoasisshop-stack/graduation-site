@@ -1,6 +1,6 @@
 ---
-import HomePage from '../../components/HomePage.astro';
-import { locales } from '../../i18n/index.js';
+import NotFoundPage from '../../../components/NotFoundPage.astro';
+import { locales } from '../../../i18n/index.js';
 
 export function getStaticPaths() {
   return locales.map((lang) => ({ params: { lang } }));
@@ -9,4 +9,4 @@ export function getStaticPaths() {
 const { lang } = Astro.params as { lang: string };
 ---
 
-<HomePage locale={lang} />
+<NotFoundPage locale={lang} />

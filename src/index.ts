@@ -30,7 +30,7 @@ export type {
   Product,
   ValidationError,
 } from './data/types.js';
-export { site, SITE_ORIGIN } from './config/site.js';
+export { site, SITE_ORIGIN, BASE_PATH } from './config/site.js';
 export type { SiteConfig, SocialLink } from './config/site.js';
 export {
   locales,
@@ -65,7 +65,7 @@ export {
   generalWhatsAppLink,
   externalLinkAttrs,
 } from './utils/whatsapp.js';
-export { assetPath, normalizeOrigin } from './utils/paths.js';
+export { assetPath, normalizeOrigin, withBase, stripBase } from './utils/paths.js';
 export { isConfiguredSocial, socialName } from './utils/social.js';
 export { buildSitemapXml, buildRobotsTxt } from './utils/sitemap.js';
 export type { SitemapEntry } from './utils/sitemap.js';

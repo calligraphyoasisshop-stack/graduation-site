@@ -5,7 +5,7 @@
 // SITE_ORIGIN config; these helpers reuse the same origin to emit a valid
 // sitemap.xml and robots.txt. Keeping them as pure string builders makes the
 // output deterministic and testable (RED -> GREEN), and lets the static
-// `public/robots.txt` / `public/sitemap.xml` files stay byte-for-byte in sync
+// `public/robots.txt` / `public/graduation/sitemap.xml` files stay byte-for-byte in sync
 // with what these functions would produce.
 // ---------------------------------------------------------------------------
 
@@ -80,14 +80,22 @@ export function buildSitemapXml(origin: string, entries: SitemapEntry[]): string
 
 /**
  * Render robots.txt. By default the site allows all crawling and points to
- * the sitemap. `disallowAll` is exposed for private staging deploys.
+ * `/sitemap.xml`; pass `sitemapPath` for sub-site deployments.
+ * `disallowAll` is exposed for private staging deploys.
  */
-export function buildRobotsTxt(origin: string, options?: { disallowAll?: boolean }): string {
+export function buildRobotsTxt(
+  origin: string,
+  options?: { disallowAll?: boolean; sitemapPath?: string },
+): string {
   const normalized = normalizeOrigin(origin);
   if (options?.disallowAll) {
     return ['User-agent: *', 'Disallow: /', '', ''].join('\n');
   }
   const lines = ['User-agent: *', 'Allow: /'];
-  if (normalized) lines.push(`Sitemap: ${normalized}/sitemap.xml`);
+  if (normalized) {
+    const sitemapPath = options?.sitemapPath ?? '/sitemap.xml';
+    const clean = sitemapPath.startsWith('/') ? sitemapPath : `/${sitemapPath}`;
+    lines.push(`Sitemap: ${normalized}${clean}`);
+  }
   return [...lines, ''].join('\n');
 }

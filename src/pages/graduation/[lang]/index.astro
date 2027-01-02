@@ -1,6 +1,6 @@
 ---
-import PolicyPage from '../../components/PolicyPage.astro';
-import { locales } from '../../i18n/index.js';
+import HomePage from '../../../components/HomePage.astro';
+import { locales } from '../../../i18n/index.js';
 
 export function getStaticPaths() {
   return locales.map((lang) => ({ params: { lang } }));
@@ -9,4 +9,4 @@ export function getStaticPaths() {
 const { lang } = Astro.params as { lang: string };
 ---
 
-<PolicyPage locale={lang} />
+<HomePage locale={lang} />

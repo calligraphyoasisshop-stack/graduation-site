@@ -1,12 +1,22 @@
-# Retired top-level cap sub-categories now live under /shop/caps.
-/shop/cap-crepe /en/shop/caps 301
-/shop/cap-velvet /en/shop/caps 301
-/en/shop/cap-crepe /en/shop/caps 301
-/en/shop/cap-velvet /en/shop/caps 301
-/ar/shop/cap-crepe /ar/shop/caps 301
-/ar/shop/cap-velvet /ar/shop/caps 301
+# The graduation site is a sub-site served under /graduation.
+# For now, visits to the domain root are sent to the sub-site.
+/ /graduation 302
 
-# Legacy unprefixed English URLs (pre-i18n) → canonical /en/ pages.
-# 301 redirects keep existing shared links working without duplicate content.
-/shop/* /en/shop/:splat 301
-/products/* /en/products/:splat 301
+# The sitemap moved under the sub-site path.
+/sitemap.xml /graduation/sitemap.xml 301
+
+# Retired top-level cap sub-categories now live under /graduation/{locale}/shop/caps.
+/shop/cap-crepe /graduation/en/shop/caps 301
+/shop/cap-velvet /graduation/en/shop/caps 301
+/en/shop/cap-crepe /graduation/en/shop/caps 301
+/en/shop/cap-velvet /graduation/en/shop/caps 301
+/ar/shop/cap-crepe /graduation/ar/shop/caps 301
+/ar/shop/cap-velvet /graduation/ar/shop/caps 301
+
+# Pre-move root URLs → their /graduation equivalents.
+/en/* /graduation/en/:splat 301
+/ar/* /graduation/ar/:splat 301
+/shop /graduation/en/shop 301
+/shop/* /graduation/en/shop/:splat 301
+/products/* /graduation/en/products/:splat 301
+/shipping-returns /graduation/en/shipping-returns 301
